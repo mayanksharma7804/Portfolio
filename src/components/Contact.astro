@@ -1,0 +1,60 @@
+---
+import Icon from "./Icon.astro";
+import { person } from "../data/site";
+import { url } from "../data/url";
+---
+
+<section class="contact" id="contact" aria-labelledby="contact-title">
+  <div class="container contact__inner">
+    <p class="eyebrow" data-reveal><span class="accent">05</span> · Contact</p>
+    <h2 id="contact-title" class="display contact__title" data-reveal style="--reveal-i:1">
+      Hiring for security, detection or backend? <em>Let's talk.</em>
+    </h2>
+
+    <div class="contact__mail" data-reveal style="--reveal-i:2">
+      <a class="contact__addr" href={`mailto:${person.email}`}>{person.email}</a>
+      <button class="contact__copy" type="button" data-copy={person.email} aria-label="Copy email address">
+        <Icon name="copy" class="i-copy" /><Icon name="check" class="i-check" />
+        <span>Copy</span>
+      </button>
+    </div>
+
+    <ul class="contact__links" role="list" data-reveal style="--reveal-i:3">
+      <li><a class="btn" href={person.linkedin} rel="me noopener"><Icon name="linkedin" /> LinkedIn</a></li>
+      <li><a class="btn" href={person.github} rel="me noopener"><Icon name="github" /> GitHub</a></li>
+      <li><a class="btn" href={url("resume/")}><Icon name="doc" /> One-page résumé</a></li>
+    </ul>
+    <p class="contact__note muted" data-reveal style="--reveal-i:4">
+      Based in {person.location}. Happy to walk through any of these projects live, including the parts that failed.
+    </p>
+  </div>
+</section>
+
+<style>
+  .contact { position: relative; padding-block: var(--space-3xl); border-top: 1px solid var(--line); overflow: hidden; }
+  .contact::before {
+    content: ""; position: absolute; inset: auto -10% -60% -10%; height: 120%; z-index: -1;
+    background: radial-gradient(closest-side, var(--accent-wash), transparent);
+    pointer-events: none;
+  }
+  .contact__inner { display: grid; gap: var(--space-l); }
+  .contact__title { font-size: var(--step-5); max-width: 15ch; }
+  .contact__mail { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s); }
+  .contact__addr {
+    font-size: clamp(1.4rem, 0.9rem + 2.6vw, 2.9rem); font-weight: 500; letter-spacing: -0.03em; text-decoration: none;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0% 2px no-repeat;
+    transition: background-size var(--dur) var(--ease-out);
+    overflow-wrap: anywhere;
+  }
+  .contact__addr:hover { background-size: 100% 2px; color: var(--text); }
+  .contact__copy {
+    display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.9rem;
+    border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); font-size: var(--step--1);
+  }
+  .contact__copy:hover { border-color: var(--text-2); }
+  .contact__copy :global(.i-check) { display: none; color: var(--accent); }
+  .contact__copy:global(.is-copied) :global(.i-copy) { display: none; }
+  .contact__copy:global(.is-copied) :global(.i-check) { display: block; }
+  .contact__links { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .contact__note { max-width: 56ch; }
+</style>

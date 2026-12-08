@@ -1,0 +1,39 @@
+---
+import Icon from "./Icon.astro";
+import { person } from "../data/site";
+import { url } from "../data/url";
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__left">
+      <p class="footer__name">{person.name}</p>
+      <p class="muted">{person.location}</p>
+    </div>
+    <ul class="footer__links" role="list">
+      <li><a href={person.github} rel="me noopener"><Icon name="github" size={16} /> GitHub</a></li>
+      <li><a href={person.linkedin} rel="me noopener"><Icon name="linkedin" size={16} /> LinkedIn</a></li>
+      <li><a href={`mailto:${person.email}`}><Icon name="mail" size={16} /> Email</a></li>
+      <li><a href={url("resume/")}><Icon name="doc" size={16} /> Résumé</a></li>
+    </ul>
+    <p class="footer__meta mono">
+      © {year} · Built with Astro and hand-written CSS · no trackers, no cookies
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer { border-top: 1px solid var(--line); padding-block: var(--space-xl); font-size: var(--step--1); }
+  .footer__inner { display: grid; grid-template-columns: 1fr auto; gap: var(--space-m) var(--space-l); align-items: start; }
+  .footer__name { font-weight: 600; }
+  .footer__links { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; justify-content: flex-end; }
+  .footer__links a { display: inline-flex; align-items: center; gap: 0.45rem; color: var(--text-2); text-decoration: none; }
+  .footer__links a:hover { color: var(--text); }
+  .footer__meta { grid-column: 1 / -1; color: var(--muted); font-size: var(--step--2); }
+  .footer__meta a { color: inherit; }
+  @media (max-width: 640px) {
+    .footer__inner { grid-template-columns: 1fr; }
+    .footer__links { justify-content: flex-start; }
+  }
+</style>

@@ -1,0 +1,128 @@
+---
+import SectionHead from "./SectionHead.astro";
+import { person, timeline, credentials, skills } from "../data/site";
+import { bySlug } from "../data/projects";
+import { url } from "../data/url";
+---
+
+<section class="section" id="about" aria-labelledby="about-title">
+  <div class="container">
+    <SectionHead index="04" label="About" id="about-title">
+      I like systems that have to hold up <em>while someone is trying to break them.</em>
+    </SectionHead>
+
+    <div class="about">
+      <div class="about__story" data-reveal>
+        <p>
+          I'm a final-year Computer Science student at AKGEC, Ghaziabad. The problems I keep coming back to have the same
+          shape: an AI agent that has to trust tools it didn't write, a link that might be malware, hospitals that want a
+          shared intrusion detector without sharing their network data, an ambulance asking a traffic signal for a green
+          light.
+        </p>
+        <p>
+          In each case the interesting question isn't "does the demo work?" but "what does an attacker do next, and how
+          would I know?" So I write the threat model first, build the defence, then build the attack suite and publish the
+          numbers, including the ones that didn't go my way.
+        </p>
+        <p>
+          I'm looking for a <strong>security, detection or backend engineering</strong> role starting 2027, in a team
+          that reviews each other's threat models as seriously as each other's code.
+        </p>
+        <div class="offscreen">
+          <p class="eyebrow">Off-screen</p>
+          <p>Hybrid athlete. Youth Officer at Pawzz Foundation, where I lead fundraising and a volunteer team.</p>
+        </div>
+      </div>
+
+      <div class="about__side">
+        <div class="card" data-reveal style="--reveal-i:1">
+          <p class="eyebrow">Timeline</p>
+          <ol class="tl" role="list">
+            {
+              timeline.map((t) => (
+                <li class:list={["tl__item", `tl__item--${t.kind}`]}>
+                  <span class="tl__when mono">{t.when}</span>
+                  <div>
+                    <p class="tl__title">{t.title}</p>
+                    <p class="tl__org">{t.org}</p>
+                    {t.body && <p class="tl__body">{t.body}</p>}
+                  </div>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <div class="card" data-reveal style="--reveal-i:2">
+          <p class="eyebrow">Certifications &amp; simulations</p>
+          <ul class="creds" role="list">
+            {credentials.map((c) => <li><span>{c.title}</span><span class="muted mono">{c.org}</span></li>)}
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack" id="stack">
+      {
+        skills.map((g, gi) => (
+          <div class="stack__group" data-reveal style={`--reveal-i:${gi}`}>
+            <h3 class="eyebrow">{g.group}</h3>
+            <ul role="list">
+              {g.items.map((s) => (
+                <li>
+                  <span>{s.name}</span>
+                  {s.usedIn && (
+                    <span class="stack__used">
+                      {s.usedIn.map((slug) => (
+                        <a class="chip" href={url(`work/${slug}/`)}>{bySlug(slug)?.title}</a>
+                      ))}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .about { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--space-2xl); align-items: start; }
+  .about__story { display: grid; gap: var(--space-m); font-size: var(--step-1); line-height: 1.6; color: var(--text-2); max-width: 60ch; }
+  .about__story strong { color: var(--text); font-weight: 600; }
+  .offscreen { margin-top: var(--space-s); padding-top: var(--space-m); border-top: 1px solid var(--line); font-size: var(--step-0); display: grid; gap: 0.4rem; }
+  .about__side { display: grid; gap: var(--space-m); }
+  .card { padding: var(--space-m); border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); }
+  .card > .eyebrow { margin-bottom: var(--space-s); }
+
+  .tl { display: grid; gap: var(--space-m); }
+  .tl__item { display: grid; grid-template-columns: 6.5rem 1fr; gap: var(--space-s); position: relative; }
+  .tl__when { font-size: var(--step--2); color: var(--muted); padding-top: 0.2rem; }
+  .tl__title { font-weight: 600; font-size: var(--step-0); line-height: 1.3; }
+  .tl__org { color: var(--text-2); font-size: var(--step--1); }
+  .tl__body { color: var(--muted); font-size: var(--step--1); margin-top: 0.25rem; }
+
+  .creds { display: grid; gap: 0.55rem; font-size: var(--step--1); }
+  .creds li { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--line); }
+  .creds li:last-child { border-bottom: 0; padding-bottom: 0; }
+  .creds .mono { font-size: var(--step--2); text-align: right; white-space: nowrap; }
+
+  .stack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-l); margin-top: var(--space-2xl); padding-top: var(--space-xl); border-top: 1px solid var(--line); }
+  .stack__group h3 { margin-bottom: var(--space-s); font-weight: 400; }
+  .stack__group ul { display: grid; gap: 0.75rem; }
+  .stack__group li { display: grid; gap: 0.35rem; font-size: var(--step--1); }
+  .stack__used { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .stack__used .chip { text-decoration: none; font-size: 0.68rem; padding: 0.15em 0.55em; }
+  .stack__used .chip:hover { border-color: var(--accent); color: var(--text); }
+
+  @media (max-width: 960px) {
+    .about { grid-template-columns: 1fr; gap: var(--space-xl); }
+    .stack { grid-template-columns: 1fr; gap: var(--space-xl); }
+  }
+  @media (max-width: 480px) {
+    .tl__item { grid-template-columns: 1fr; gap: 0.2rem; }
+    .creds li { flex-direction: column; gap: 0.1rem; }
+    .creds .mono { text-align: left; white-space: normal; }
+  }
+</style>

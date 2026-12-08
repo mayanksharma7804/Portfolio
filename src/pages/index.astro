@@ -1,0 +1,88 @@
+---
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import ProofBand from "../components/ProofBand.astro";
+import SectionHead from "../components/SectionHead.astro";
+import WorkCard from "../components/WorkCard.astro";
+import Shot from "../components/Shot.astro";
+import HBar from "../components/charts/HBar.astro";
+import Weights from "../components/charts/Weights.astro";
+import Transcript from "../components/case/Transcript.astro";
+import Principles from "../components/Principles.astro";
+import BugLog from "../components/BugLog.astro";
+import About from "../components/About.astro";
+import Contact from "../components/Contact.astro";
+import { ordered } from "../data/projects";
+import greenwaveHero from "../assets/work/greenwave-hero.png";
+
+const projects = ordered();
+---
+
+<Base>
+  <Hero />
+  <ProofBand />
+
+  <section class="section" id="work" aria-labelledby="work-title">
+    <div class="container">
+      <SectionHead index="01" label="Selected work" id="work-title">
+        Four systems, each with <em>an attack suite attached.</em>
+        <Fragment slot="intro">
+          Every claim below links to a benchmark, a test or a results file you can rerun. Open a project for the full case
+          study: problem, design, results and what didn't work.
+        </Fragment>
+      </SectionHead>
+
+      <div class="work-list">
+        {
+          projects.map((p, i) => (
+            <WorkCard
+              project={p}
+              index={i + 1}
+              flip={i % 2 === 1}
+              vizLabel={
+                p.slug === "agentgate"
+                  ? "Real LLM, poisoned tool"
+                  : p.slug === "greenwave"
+                    ? "Live dashboard · replaying a heavy-traffic trip"
+                    : p.slug === "ezbi"
+                      ? "Escape & abuse attempts blocked"
+                      : "Weight given to honest clients, by privacy level"
+              }
+            >
+              {p.slug === "agentgate" && <Transcript compact />}
+              {p.slug === "greenwave" && (
+                <Shot
+                  src={greenwaveHero}
+                  alt="GreenWave dashboard: an ambulance on a map of GT Road in Ghaziabad with junctions held green, live signal states, queues and an event log"
+                  label="mayanksharma7804.github.io/Smart-Traffic"
+                  ratio="16 / 11"
+                />
+              )}
+              {p.slug === "ezbi" && (
+                <HBar
+                  compact
+                  max={100}
+                  rows={[
+                    { label: "v1 container flags", value: 25, display: "5 / 20" },
+                    { label: "v2 · runc, hardened", value: 95.7, display: "22 / 23", emphasis: true },
+                    { label: "v2 · gVisor (default)", value: 100, display: "23 / 23", emphasis: true },
+                  ]}
+                />
+              )}
+              {p.slug === "fedguard" && <Weights compact />}
+            </WorkCard>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <Principles />
+  <BugLog />
+  <About />
+  <Contact />
+</Base>
+
+<style>
+  .work-list { display: grid; gap: var(--space-xl); }
+</style>

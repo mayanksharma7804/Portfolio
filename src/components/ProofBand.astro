@@ -1,0 +1,58 @@
+---
+import Icon from "./Icon.astro";
+import { ordered } from "../data/projects";
+import { url } from "../data/url";
+const items = ordered();
+---
+
+<section class="proof" aria-label="Results in numbers">
+  <div class="container">
+    <p class="eyebrow proof__label" data-reveal>Measured, not claimed</p>
+    <ul class="proof__grid" role="list">
+      {
+        items.map((p, i) => (
+          <li data-reveal style={`--reveal-i:${i}`}>
+            <a class="proof__item" href={url(`work/${p.slug}/`)}>
+              <span class="proof__value">{p.proof.value}</span>
+              <span class="proof__text">{p.proof.label}</span>
+              <span class="proof__src mono">
+                {p.title} <Icon name="arrow" size={14} />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .proof { padding-block: var(--space-2xl) var(--space-xl); }
+  .proof__label { margin-bottom: var(--space-m); }
+  .proof__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .proof__grid li + li { border-left: 1px solid var(--line); }
+  .proof__item {
+    display: flex; flex-direction: column; gap: 0.7rem; height: 100%;
+    padding: var(--space-m) var(--space-m) var(--space-s) 0; text-decoration: none;
+  }
+  .proof__grid li + li .proof__item { padding-left: var(--space-m); }
+  .proof__value {
+    font-size: var(--step-3); font-weight: 600; letter-spacing: -0.035em; line-height: 1;
+    transition: color var(--dur-fast);
+  }
+  .proof__text { color: var(--text-2); font-size: var(--step--1); line-height: 1.5; flex: 1; }
+  .proof__src { display: inline-flex; align-items: center; gap: 0.35rem; font-size: var(--step--2); color: var(--muted); transition: color var(--dur-fast), gap var(--dur-fast); }
+  .proof__item:hover .proof__value { color: var(--accent); }
+  .proof__item:hover .proof__src { color: var(--text); gap: 0.6rem; }
+  @media (max-width: 960px) {
+    .proof__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .proof__grid li:nth-child(3) { border-left: 0; }
+    .proof__grid li:nth-child(n + 3) { border-top: 1px solid var(--line); }
+    .proof__grid li:nth-child(3) .proof__item { padding-left: 0; }
+  }
+  @media (max-width: 520px) {
+    .proof__grid { grid-template-columns: 1fr; }
+    .proof__grid li + li { border-left: 0; border-top: 1px solid var(--line); }
+    .proof__grid li + li .proof__item { padding-left: 0; }
+  }
+</style>

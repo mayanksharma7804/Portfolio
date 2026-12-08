@@ -1,0 +1,88 @@
+---
+// Horizontal bars, one series. Emphasis = the row the story is about (accent); the rest neutral.
+// Bars: <= 14px thick, 4px rounded data end, square at the baseline, grow on reveal.
+import "./viz.css";
+
+interface Row {
+  label: string;
+  value: number;
+  display: string;
+  note?: string;
+  emphasis?: boolean;
+}
+interface Props {
+  rows: Row[];
+  max: number;
+  title?: string;
+  sub?: string;
+  compact?: boolean; // inside a link card: no focus targets, no table
+  tableHead?: [string, string];
+}
+const { rows, max, title, sub, compact = false, tableHead = ["", "Value"] } = Astro.props;
+---
+
+<figure class:list={["viz hbar", { "hbar--compact": compact }]} data-reveal>
+  {
+    title && (
+      <figcaption>
+        <p class="viz__title">{title}</p>
+        {sub && <p class="viz__sub">{sub}</p>}
+      </figcaption>
+    )
+  }
+  <div class="hbar__rows" aria-hidden={compact ? "true" : undefined}>
+    {
+      rows.map((r) => (
+        <div
+          class="hbar__row"
+          tabindex={compact ? undefined : 0}
+          data-tip-value={compact ? undefined : r.display}
+          data-tip-label={compact ? undefined : r.note ?? r.label}
+        >
+          <span class="hbar__label">{r.label}</span>
+          <span class="hbar__track">
+            {r.value > 0 && <span class:list={["hbar__bar", { "is-em": r.emphasis }]} style={`--w:${Math.max(0.6, (r.value / max) * 100)}%`} />}
+          </span>
+          <span class="hbar__value">{r.display}</span>
+        </div>
+      ))
+    }
+  </div>
+  {
+    compact ? (
+      <p class="sr-only">{rows.map((r) => `${r.label}: ${r.display}`).join("; ")}</p>
+    ) : (
+      <details class="viz__table">
+        <summary>View data table</summary>
+        <table>
+          <thead><tr><th>{tableHead[0]}</th><th>{tableHead[1]}</th></tr></thead>
+          <tbody>{rows.map((r) => <tr><td>{r.label}</td><td>{r.display}</td></tr>)}</tbody>
+        </table>
+      </details>
+    )
+  }
+</figure>
+
+<style>
+  .hbar__rows { display: grid; gap: 0.55rem; margin-top: 0.9rem; }
+  .hbar__row {
+    display: grid; grid-template-columns: minmax(7rem, 11rem) 1fr auto; align-items: center; gap: 0.8rem;
+    border-radius: 6px; padding: 0.15rem 0.25rem; margin-inline: -0.25rem;
+    transition: background var(--dur-fast);
+  }
+  .hbar__row:global(.is-hot) { background: var(--surface-2); }
+  .hbar__label { font-size: var(--step--1); color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hbar__track { position: relative; height: 14px; border-left: 1px solid var(--chart-axis); }
+  .hbar__bar {
+    position: absolute; inset: 0 auto 0 0; width: var(--w);
+    background: var(--chart-neutral); border-radius: 0 4px 4px 0;
+    transform-origin: left; transition: transform 900ms var(--ease-out);
+  }
+  .hbar__bar.is-em { background: var(--chart-accent); }
+  :global(.js) .hbar:not(:global(.is-in)) .hbar__bar { transform: scaleX(0); }
+  .hbar__value { font-size: var(--step--1); font-variant-numeric: tabular-nums; color: var(--text); min-width: 4.5ch; text-align: right; }
+  .hbar--compact .hbar__rows { gap: 0.4rem; margin-top: 0; }
+  .hbar--compact .hbar__row { grid-template-columns: minmax(6rem, 9rem) 1fr auto; }
+  .hbar--compact .hbar__label, .hbar--compact .hbar__value { font-size: var(--step--2); }
+  .hbar--compact .hbar__track { height: 10px; }
+</style>

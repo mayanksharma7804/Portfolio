@@ -1,0 +1,24 @@
+---
+interface Props {
+  index: string;
+  label: string;
+  id?: string;
+}
+const { index, label, id } = Astro.props;
+---
+
+<header class="sh" data-reveal>
+  <p class="sh__label eyebrow"><span class="sh__index">{index}</span>{label}</p>
+  <h2 class="sh__title display" id={id}><slot /></h2>
+  {Astro.slots.has("intro") && <p class="sh__intro"><slot name="intro" /></p>}
+</header>
+
+<style>
+  .sh { display: grid; gap: var(--space-s); margin-bottom: var(--space-2xl); max-width: 62rem; }
+  .sh__label { display: flex; align-items: center; gap: 0.8rem; }
+  .sh__index { color: var(--accent); }
+  .sh__index::after { content: ""; display: inline-block; width: 2.2rem; height: 1px; margin-left: 0.8rem; vertical-align: middle; background: var(--line-2); }
+  .sh__title { font-size: var(--step-4); }
+  .sh__title :global(em) { font-style: italic; color: var(--text-2); }
+  .sh__intro { max-width: 60ch; color: var(--text-2); font-size: var(--step-1); }
+</style>

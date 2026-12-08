@@ -1,0 +1,127 @@
+---
+import Icon from "./Icon.astro";
+import { person } from "../data/site";
+import { url } from "../data/url";
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container hero__inner">
+    <p class="hero__status" data-reveal>
+      <span class="pulse" aria-hidden="true"></span>
+      {person.status}
+      <span class="sep" aria-hidden="true">·</span>
+      <span class="muted">{person.location}</span>
+    </p>
+
+    <h1 id="hero-title" class="display hero__title" data-reveal style="--reveal-i:1">
+      I build defences,<br />
+      <em>then I try to break&nbsp;them.</em>
+    </h1>
+
+    <div class="hero__row">
+      <p class="hero__lede" data-reveal style="--reveal-i:2">
+        Hi, I'm <strong>{person.name}</strong>. {person.intro}
+      </p>
+
+      <div class="hero__cta" data-reveal style="--reveal-i:3">
+        <a class="btn btn--primary" href="#work">See the work <Icon name="arrow" /></a>
+        <button class="btn" type="button" data-copy={person.email} aria-label={`Copy email address ${person.email}`}>
+          <Icon name="copy" /><span>Copy email</span>
+        </button>
+        <a class="btn btn--ghost" href={url("resume/")}><Icon name="doc" /> Résumé</a>
+      </div>
+    </div>
+
+    <ul class="hero__roles mono" role="list" data-reveal style="--reveal-i:4">
+      <li class="muted">Looking for</li>
+      {person.roles.map((r) => <li>{r}</li>)}
+    </ul>
+  </div>
+
+  <figure class="gate" data-reveal style="--reveal-i:5">
+    <canvas class="gate__canvas" data-gate aria-hidden="true"></canvas>
+    <figcaption class="gate__caption container mono">
+      <span><span class="key key--ok" aria-hidden="true"></span>allowed</span>
+      <span><span class="key key--bad" aria-hidden="true"></span>blocked</span>
+      <span class="gate__counts" aria-hidden="true">
+        this animation: <b data-gate-seen>0</b> inspected · <b data-gate-blocked>0</b> blocked
+      </span>
+      <span class="sr-only">
+        Decorative animation: a stream of requests passes through a policy gate; benign requests continue and
+        attacks such as tool poisoning or SSRF to cloud metadata are stopped.
+      </span>
+    </figcaption>
+  </figure>
+</section>
+
+<script>
+  import { mountGate } from "../scripts/gate";
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-gate]");
+  const seen = document.querySelector<HTMLElement>("[data-gate-seen]");
+  const blocked = document.querySelector<HTMLElement>("[data-gate-blocked]");
+  if (canvas && seen && blocked) mountGate(canvas, { seen, blocked });
+</script>
+
+<style>
+  .hero { position: relative; padding-top: clamp(3rem, 2rem + 6vw, 7.5rem); }
+  .hero::before {
+    /* a faint grid that fades out: engineering paper, not decoration for its own sake */
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 100%;
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 70% 60% at 30% 20%, black 10%, transparent 70%);
+    opacity: 0.5; pointer-events: none; z-index: -1;
+  }
+  .hero__status {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 0.35rem 0.8rem 0.35rem 0.6rem;
+    border: 1px solid var(--line-2); border-radius: 999px;
+    font-size: var(--step--1); background: var(--surface);
+  }
+  .sep { color: var(--muted); }
+  .pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 1px color-mix(in oklab, var(--signal) 60%, black); }
+  .pulse::after {
+    content: ""; position: absolute; inset: -4px; border-radius: 50%;
+    border: 1px solid var(--signal); animation: ping 2.4s var(--ease-out) infinite;
+  }
+  @keyframes ping { from { transform: scale(0.6); opacity: 1; } to { transform: scale(2); opacity: 0; } }
+
+  .hero__title {
+    margin-top: var(--space-l);
+    font-size: var(--step-5);
+    max-width: 16ch;
+  }
+  .hero__row {
+    display: grid; grid-template-columns: minmax(0, 1.25fr) auto; gap: var(--space-l);
+    align-items: end; margin-top: var(--space-l);
+  }
+  .hero__lede { max-width: 58ch; color: var(--text-2); font-size: var(--step-1); line-height: 1.55; }
+  .hero__lede strong { color: var(--text); font-weight: 600; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: flex-end; }
+  .hero__cta :global(.is-copied) { border-color: var(--accent); }
+
+  .hero__roles { display: flex; flex-wrap: wrap; gap: 0.4rem 1.1rem; margin-top: var(--space-xl); font-size: var(--step--1); color: var(--text-2); }
+  .hero__roles li + li::before { content: "/"; margin-right: 1.1rem; color: var(--line-2); }
+  .hero__roles li:nth-child(2)::before { content: none; }
+
+  .gate { position: relative; margin-top: var(--space-xl); border-block: 1px solid var(--line); background: linear-gradient(to bottom, var(--bg-2), var(--bg)); }
+  .gate__canvas { width: 100%; height: clamp(150px, 120px + 9vw, 240px); cursor: crosshair; }
+  .gate__caption {
+    display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; align-items: center;
+    padding-block: 0.8rem; font-size: var(--step--2); color: var(--muted);
+    border-top: 1px solid var(--line);
+  }
+  .key { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 0.45rem; vertical-align: 0.05em; }
+  .key--ok { background: var(--text-2); }
+  .key--bad { background: var(--critical); }
+  .gate__counts { margin-left: auto; }
+  .gate__counts b { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 860px) {
+    .hero__row { grid-template-columns: 1fr; }
+    .hero__cta { justify-content: flex-start; }
+    .gate__counts { margin-left: 0; width: 100%; }
+  }
+</style>

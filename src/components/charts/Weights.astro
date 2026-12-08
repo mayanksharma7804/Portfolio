@@ -1,0 +1,107 @@
+---
+// FedGuard: mean aggregation weight of an honest client, by its privacy level (mixed privacy,
+// 10 clients, 3 seeds). Fair share = 1/K = 0.10. AutoGM gives the most private clients nothing.
+import "./viz.css";
+
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+
+const groups = [
+  { eps: "ε = 1", note: "most private", autogm: 0.0, fedguard: 0.102 },
+  { eps: "ε = 3", note: "", autogm: 0.091, fedguard: 0.102 },
+  { eps: "ε = 8", note: "least private", autogm: 0.238, fedguard: 0.101 },
+];
+const W = 640, H = compact ? 280 : 340;
+const m = { l: compact ? 44 : 52, r: 16, t: 16, b: compact ? 40 : 52 };
+const yMax = 0.25;
+const plotW = W - m.l - m.r;
+const gw = plotW / groups.length;
+const bw = compact ? 30 : 24;
+const sy = (v: number) => H - m.b - (v / yMax) * (H - m.t - m.b);
+const yt = [0, 0.05, 0.1, 0.15, 0.2, 0.25];
+const fs = compact ? 15 : 13;
+const bar = (x: number, v: number) => {
+  // square at the baseline, 4px rounded data end
+  const y0 = sy(0), y1 = sy(v), r = Math.min(4, y0 - y1);
+  return `M${x},${y0} V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x + bw - r} Q${x + bw},${y1} ${x + bw},${y1 + r} V${y0} Z`;
+};
+---
+
+<figure class="viz weights" data-reveal>
+  {
+    !compact && (
+      <figcaption>
+        <p class="viz__title">Who gets a say in the shared model</p>
+        <p class="viz__sub">Mean weight of an honest client per round, by how much privacy noise it adds. Fair share is 0.10.</p>
+      </figcaption>
+    )
+  }
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Grouped bars: AutoGM gives the most private clients weight 0; FedGuard gives every privacy level about 0.10." aria-hidden={compact ? "true" : undefined}>
+    {yt.map((t) => <line class="grid" x1={m.l} x2={W - m.r} y1={sy(t)} y2={sy(t)} />)}
+    {!compact && yt.map((t) => <text class="tick" x={m.l - 8} y={sy(t)} text-anchor="end" dominant-baseline="middle" font-size={fs}>{t.toFixed(2)}</text>)}
+    <line class="ref" x1={m.l} x2={W - m.r} y1={sy(0.1)} y2={sy(0.1)} />
+    <text class="ref-t" x={W - m.r} y={sy(0.1) - 7} text-anchor="end" font-size={fs}>fair share 0.10</text>
+    <line class="axis" x1={m.l} x2={W - m.r} y1={sy(0)} y2={sy(0)} />
+    {
+      groups.map((g, i) => {
+        const cx = m.l + gw * i + gw / 2;
+        const xa = cx - bw - 1; // 2px surface gap between the pair
+        const xf = cx + 1;
+        return (
+          <g>
+            <g class="col col--neutral" tabindex={compact ? undefined : 0} data-tip-value={compact ? undefined : g.autogm.toFixed(3)} data-tip-label={compact ? undefined : `AutoGM · honest client at ${g.eps}`}>
+              <rect class="hit" x={xa - 6} y={m.t} width={bw + 6} height={sy(0) - m.t} />
+              {g.autogm > 0 && <path d={bar(xa, g.autogm)} />}
+            </g>
+            <g class="col col--accent" tabindex={compact ? undefined : 0} data-tip-value={compact ? undefined : g.fedguard.toFixed(3)} data-tip-label={compact ? undefined : `FedGuard · honest client at ${g.eps}`}>
+              <rect class="hit" x={xf} y={m.t} width={bw + 6} height={sy(0) - m.t} />
+              <path d={bar(xf, g.fedguard)} />
+            </g>
+            {i === 0 && (
+              <>
+                <text class="val" x={xa + bw / 2} y={sy(0) - 8} text-anchor="middle" font-size={fs}>0</text>
+                <text class="val" x={xf + bw / 2} y={sy(g.fedguard) - 8} text-anchor="middle" font-size={fs}>0.10</text>
+              </>
+            )}
+            <text class="glabel" x={cx} y={sy(0) + 20} text-anchor="middle" font-size={fs}>{g.eps}</text>
+            {!compact && g.note && <text class="gnote" x={cx} y={sy(0) + 37} text-anchor="middle" font-size="12">{g.note}</text>}
+          </g>
+        );
+      })
+    }
+  </svg>
+  <p class="viz__legend" aria-hidden="true">
+    <span><span class="viz__swatch viz__swatch--neutral"></span>AutoGM (prior robust aggregator)</span>
+    <span><span class="viz__swatch viz__swatch--accent"></span>FedGuard</span>
+  </p>
+  {
+    !compact && (
+      <details class="viz__table">
+        <summary>View data table</summary>
+        <table>
+          <thead><tr><th>Honest client</th><th>AutoGM</th><th>FedGuard</th></tr></thead>
+          <tbody>{groups.map((g) => <tr><td>{g.eps}{g.note && ` (${g.note})`}</td><td>{g.autogm.toFixed(3)}</td><td>{g.fedguard.toFixed(3)}</td></tr>)}</tbody>
+        </table>
+      </details>
+    )
+  }
+  {compact && <p class="sr-only">Weight of the most private honest clients: AutoGM 0, FedGuard 0.10 (fair share).</p>}
+</figure>
+
+<style>
+  svg { width: 100%; height: auto; overflow: visible; }
+  .grid { stroke: var(--chart-grid); stroke-width: 1; }
+  .axis { stroke: var(--chart-axis); stroke-width: 1; }
+  .tick, .ref-t, .gnote { fill: var(--muted); font-family: var(--font-mono); }
+  .glabel { fill: var(--text-2); font-family: var(--font-mono); }
+  .val { fill: var(--text); font-family: var(--font-sans); font-weight: 600; }
+  .ref { stroke: var(--text-2); stroke-width: 1.5; }
+  .col--neutral path { fill: var(--chart-neutral); }
+  .col--accent path { fill: var(--chart-accent); }
+  .hit { fill: transparent; }
+  .col { outline: none; }
+  .col:global(.is-hot) path, .col:focus-visible path { filter: brightness(1.15); }
+  .col:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+</style>
