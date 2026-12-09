@@ -267,7 +267,9 @@ export function mountGate(canvas: HTMLCanvasElement, stats?: { seen: HTMLElement
       stats.blocked.textContent = String(blocked);
     }
   } else {
-    for (let i = 0; i < 90; i++) step(1 / 30); // start mid-stream, not empty
+    for (let i = 0; i < 300; i++) step(1 / 30); // start mid-stream, not empty
+    tags.length = 0;
+    draw(); // never blank, even before it scrolls into view
   }
 
   new ResizeObserver(() => {

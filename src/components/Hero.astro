@@ -91,7 +91,7 @@ import { url } from "../data/url";
   .hero__title {
     margin-top: var(--space-l);
     font-size: var(--step-5);
-    max-width: 16ch;
+    max-width: 22ch;
   }
   .hero__row {
     display: grid; grid-template-columns: minmax(0, 1.25fr) auto; gap: var(--space-l);
@@ -119,6 +119,12 @@ import { url } from "../data/url";
   .gate__counts { margin-left: auto; }
   .gate__counts b { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
 
+  @media (max-width: 560px) {
+    .hero__status .sep, .hero__status .muted { display: none; }
+    .hero__roles li + li::before { content: none; }
+    .hero__roles { gap: 0.4rem 0.9rem; }
+    .hero__roles li:first-child { width: 100%; }
+  }
   @media (max-width: 860px) {
     .hero__row { grid-template-columns: 1fr; }
     .hero__cta { justify-content: flex-start; }

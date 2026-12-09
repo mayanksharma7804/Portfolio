@@ -69,6 +69,24 @@ const projects = ordered();
                   ]}
                 />
               )}
+              {p.slug === "ezbi" && (
+                <div class="probes">
+                  <p class="probes__label mono">Some of the probes, run as the browser user</p>
+                  <ul role="list">
+                    {[
+                      "read cloud IAM credentials",
+                      "reach the host's Docker API",
+                      "CAP_SYS_ADMIN as root",
+                      "mount() in a user namespace",
+                      "host /dev/shm",
+                      "drop & run a binary",
+                      "DNS tunnelling",
+                      "fork bomb",
+                      "2.5 GB memory bomb",
+                    ].map((t) => <li class="chip">{t}</li>)}
+                  </ul>
+                </div>
+              )}
               {p.slug === "fedguard" && <Weights compact />}
             </WorkCard>
           ))
@@ -85,4 +103,8 @@ const projects = ordered();
 
 <style>
   .work-list { display: grid; gap: var(--space-xl); }
+  .probes { margin-top: var(--space-s); padding-top: var(--space-s); border-top: 1px solid var(--line); }
+  .probes__label { font-size: var(--step--2); color: var(--muted); margin-bottom: 0.6rem; }
+  .probes ul { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .probes .chip { font-size: 0.68rem; }
 </style>

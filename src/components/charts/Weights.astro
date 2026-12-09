@@ -42,7 +42,6 @@ const bar = (x: number, v: number) => {
     {yt.map((t) => <line class="grid" x1={m.l} x2={W - m.r} y1={sy(t)} y2={sy(t)} />)}
     {!compact && yt.map((t) => <text class="tick" x={m.l - 8} y={sy(t)} text-anchor="end" dominant-baseline="middle" font-size={fs}>{t.toFixed(2)}</text>)}
     <line class="ref" x1={m.l} x2={W - m.r} y1={sy(0.1)} y2={sy(0.1)} />
-    <text class="ref-t" x={W - m.r} y={sy(0.1) - 7} text-anchor="end" font-size={fs}>fair share 0.10</text>
     <line class="axis" x1={m.l} x2={W - m.r} y1={sy(0)} y2={sy(0)} />
     {
       groups.map((g, i) => {
@@ -75,6 +74,7 @@ const bar = (x: number, v: number) => {
   <p class="viz__legend" aria-hidden="true">
     <span><span class="viz__swatch viz__swatch--neutral"></span>AutoGM (prior robust aggregator)</span>
     <span><span class="viz__swatch viz__swatch--accent"></span>FedGuard</span>
+    <span><span class="viz__swatch viz__swatch--line"></span>Fair share (1/K = 0.10)</span>
   </p>
   {
     !compact && (

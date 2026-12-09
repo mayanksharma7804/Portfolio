@@ -1,0 +1,202 @@
+---
+import Base from "./Base.astro";
+import Icon from "../components/Icon.astro";
+import { ordered, type Project } from "../data/projects";
+import { url } from "../data/url";
+
+interface Props {
+  project: Project;
+  toc: { id: string; label: string }[];
+}
+const { project: p, toc } = Astro.props;
+const all = ordered();
+const i = all.findIndex((x) => x.slug === p.slug);
+const prev = all[(i - 1 + all.length) % all.length];
+const next = all[(i + 1) % all.length];
+const linkIcon = { github: "github", live: "play", package: "package", docs: "doc" } as const;
+---
+
+<Base title={p.title} description={`${p.title}: ${p.tagline} ${p.problem}`} type="article">
+  <div class="progress" aria-hidden="true"></div>
+
+  <header class="cs-head">
+    <div class="container">
+      <a class="cs-back mono" href={url("/#work")}><Icon name="arrow-left" size={15} /> All work</a>
+      <p class="eyebrow cs-kicker"><span class="accent">{String(i + 1).padStart(2, "0")}</span> · {p.kicker}</p>
+      <h1 class="cs-title display" style={`view-transition-name: title-${p.slug}`}>{p.title}</h1>
+      <p class="cs-tagline">{p.tagline}</p>
+
+      <div class="cs-meta">
+        <dl class="cs-meta__info">
+          <div><dt>Year</dt><dd>{p.year}</dd></div>
+          <div><dt>Team</dt><dd>{p.team}</dd></div>
+          <div><dt>Status</dt><dd>{p.status}</dd></div>
+        </dl>
+        <ul class="cs-links" role="list">
+          {
+            p.links.map((l, n) => (
+              <li>
+                <a class:list={["btn", { "btn--primary": n === 0 }]} href={l.href} rel="noopener">
+                  <Icon name={linkIcon[l.kind]} /> {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <dl class="cs-facts">
+        {
+          p.facts.map((f) => (
+            <div>
+              <dd>{f.value}</dd>
+              <dt>{f.label}</dt>
+            </div>
+          ))
+        }
+      </dl>
+      <ul class="cs-stack" role="list" aria-label="Technology">
+        {p.stack.map((s) => <li class="chip">{s}</li>)}
+      </ul>
+    </div>
+  </header>
+
+  <div class="container cs-body">
+    <nav class="toc" aria-label="On this page">
+      <p class="eyebrow">On this page</p>
+      <ol role="list">
+        {toc.map((t) => <li><a href={`#${t.id}`} data-toc={t.id}>{t.label}</a></li>)}
+      </ol>
+    </nav>
+    <article class="prose">
+      <slot />
+    </article>
+  </div>
+
+  <nav class="cs-next container" aria-label="More projects">
+    <a class="cs-next__card" href={url(`work/${prev.slug}/`)}>
+      <span class="mono muted"><Icon name="arrow-left" size={14} /> Previous</span>
+      <span class="cs-next__title">{prev.title}</span>
+      <span class="muted">{prev.kicker}</span>
+    </a>
+    <a class="cs-next__card cs-next__card--next" href={url(`work/${next.slug}/`)}>
+      <span class="mono muted">Next <Icon name="arrow" size={14} /></span>
+      <span class="cs-next__title">{next.title}</span>
+      <span class="muted">{next.kicker}</span>
+    </a>
+  </nav>
+</Base>
+
+<script>
+  // highlight the section being read
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-toc]"));
+  const secs = links.map((a) => document.getElementById(a.dataset.toc || "")).filter((s): s is HTMLElement => !!s);
+  if ("IntersectionObserver" in window && secs.length) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) links.forEach((a) => a.toggleAttribute("aria-current", a.dataset.toc === e.target.id));
+        }
+      },
+      { rootMargin: "-30% 0px -60% 0px" },
+    );
+    secs.forEach((s) => io.observe(s));
+  }
+</script>
+
+<style>
+  /* reading progress: pure CSS scroll-driven animation where supported */
+  .progress {
+    position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60;
+    background: var(--accent); transform-origin: left; transform: scaleX(0);
+  }
+  @supports (animation-timeline: scroll()) {
+    .progress { animation: grow linear both; animation-timeline: scroll(root); }
+    @keyframes grow { to { transform: scaleX(1); } }
+  }
+
+  .cs-head { padding-block: var(--space-xl) var(--space-2xl); border-bottom: 1px solid var(--line); }
+  .cs-back { display: inline-flex; align-items: center; gap: 0.45rem; font-size: var(--step--1); color: var(--muted); text-decoration: none; }
+  .cs-back:hover { color: var(--text); }
+  .cs-kicker { margin-top: var(--space-xl); }
+  .cs-title { font-size: var(--step-5); margin-top: var(--space-s); }
+  .cs-tagline { margin-top: var(--space-m); max-width: 48ch; font-size: var(--step-2); line-height: 1.3; letter-spacing: -0.015em; }
+  .cs-meta { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-m); margin-top: var(--space-xl); }
+  .cs-meta__info { display: flex; flex-wrap: wrap; gap: var(--space-l); }
+  .cs-meta__info dt { font-size: var(--step--2); color: var(--muted); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; }
+  .cs-meta__info dd { margin-top: 0.2rem; font-size: var(--step--1); }
+  .cs-links { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .cs-facts {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: var(--space-xl);
+    border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); overflow: hidden;
+  }
+  .cs-facts > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.35rem; padding: var(--space-m); }
+  .cs-facts > div + div { border-left: 1px solid var(--line); }
+  .cs-facts dd { font-size: var(--step-3); font-weight: 600; letter-spacing: -0.035em; line-height: 1; }
+  .cs-facts dt { font-size: var(--step--1); color: var(--text-2); }
+  .cs-stack { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: var(--space-m); }
+
+  .cs-body { display: grid; grid-template-columns: 13rem minmax(0, 1fr); gap: var(--space-2xl); padding-block: var(--space-2xl); }
+  .toc { position: sticky; top: 5.5rem; align-self: start; }
+  .toc ol { margin-top: var(--space-s); display: grid; gap: 0.2rem; border-left: 1px solid var(--line); }
+  .toc a { display: block; padding: 0.3rem 0 0.3rem 0.9rem; margin-left: -1px; border-left: 1px solid transparent; font-size: var(--step--1); color: var(--muted); text-decoration: none; }
+  .toc a:hover { color: var(--text); }
+  .toc a[aria-current] { color: var(--text); border-left-color: var(--accent); }
+
+  .cs-next { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-m); padding-bottom: var(--space-3xl); }
+  .cs-next__card {
+    display: grid; gap: 0.4rem; padding: var(--space-l); border: 1px solid var(--line); border-radius: var(--radius-l);
+    background: var(--surface); text-decoration: none; transition: border-color var(--dur-fast), transform var(--dur) var(--ease-out);
+  }
+  .cs-next__card:hover { border-color: var(--line-2); transform: translateY(-2px); }
+  .cs-next__card--next { text-align: right; }
+  .cs-next__card .mono { display: inline-flex; gap: 0.4rem; align-items: center; font-size: var(--step--2); }
+  .cs-next__card--next .mono { justify-content: flex-end; }
+  .cs-next__title { font-family: var(--font-serif); font-size: var(--step-3); line-height: 1; }
+  .cs-next__card .muted:last-child { font-size: var(--step--1); }
+
+  @media (max-width: 1000px) {
+    .cs-body { grid-template-columns: 1fr; gap: var(--space-l); }
+    .toc { position: static; }
+    .toc ol { display: flex; flex-wrap: wrap; gap: 0.3rem; border-left: 0; }
+    .toc a { padding: 0.3rem 0.7rem; border: 1px solid var(--line); border-radius: 999px; margin: 0; }
+    .toc a[aria-current] { border-color: var(--accent); }
+    .cs-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cs-facts > div:nth-child(3) { border-left: 0; }
+    .cs-facts > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) {
+    .cs-next { grid-template-columns: 1fr; }
+    .cs-next__card--next { text-align: left; }
+    .cs-next__card--next .mono { justify-content: flex-start; }
+  }
+</style>
+
+<style is:global>
+  /* long-form typography for case studies */
+  .prose { max-width: 46rem; font-size: var(--step-0); line-height: 1.75; color: var(--text-2); }
+  .prose > section + section { margin-top: var(--space-2xl); padding-top: var(--space-xl); border-top: 1px solid var(--line); }
+  .prose h2 { font-family: var(--font-serif); font-weight: 400; font-size: var(--step-3); color: var(--text); letter-spacing: -0.015em; margin-bottom: var(--space-m); scroll-margin-top: 6rem; }
+  .prose h3 { font-size: var(--step-1); color: var(--text); margin: var(--space-l) 0 var(--space-2xs); letter-spacing: -0.01em; }
+  .prose p + p, .prose p + ul, .prose ul + p, .prose p + ol { margin-top: var(--space-s); }
+  .prose strong { color: var(--text); font-weight: 600; }
+  .prose a { color: var(--text); }
+  .prose ul, .prose ol { padding-left: 1.2rem; }
+  .prose li + li { margin-top: 0.4rem; }
+  .prose li::marker { color: var(--muted); }
+  .prose code { padding: 0.1em 0.35em; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 0.85em; }
+  .prose pre { margin: var(--space-m) 0; padding: var(--space-s) var(--space-m); border-radius: var(--radius-m); background: var(--surface); border: 1px solid var(--line); overflow-x: auto; font-size: 0.82rem; line-height: 1.6; }
+  .prose pre code { padding: 0; border: 0; background: none; }
+  .prose .lead { font-size: var(--step-1); color: var(--text); line-height: 1.6; }
+  .prose figure, .prose .viz, .prose .block { margin-block: var(--space-l); }
+  .prose .block { padding: var(--space-m); border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); }
+  .prose table.data { width: 100%; margin-block: var(--space-m); border-collapse: collapse; font-size: var(--step--1); font-variant-numeric: tabular-nums; }
+  .prose table.data th, .prose table.data td { padding: 0.6rem 0.75rem 0.6rem 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .prose table.data th { color: var(--muted); font-weight: 500; font-family: var(--font-mono); font-size: var(--step--2); text-transform: uppercase; letter-spacing: 0.06em; }
+  .prose table.data td { color: var(--text-2); }
+  .prose table.data td.num, .prose table.data th.num { text-align: right; }
+  .prose table.data tr.em td { color: var(--text); font-weight: 600; }
+  .prose .table-wrap { overflow-x: auto; }
+  .prose .wide { margin-inline: calc(-1 * min(6vw, 4rem)); }
+  @media (max-width: 1000px) { .prose .wide { margin-inline: 0; } }
+</style>
