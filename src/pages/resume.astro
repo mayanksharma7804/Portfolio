@@ -25,6 +25,14 @@ const bullets: Record<string, string[]> = {
   ],
 };
 const projects = ordered();
+// certifications grouped by issuer; job simulations share one line
+const certGroups = new Map<string, string[]>();
+for (const c of credentials) {
+  const sim = /job simulation/i.test(c.title);
+  const key = sim ? "Job simulations" : c.org;
+  const text = sim ? `${c.org} (${c.title.replace(/ job simulation/i, "")})` : c.title;
+  certGroups.set(key, [...(certGroups.get(key) ?? []), text]);
+}
 const site = new URL(url(""), Astro.site).toString().replace(/\/$/, "");
 ---
 
@@ -64,8 +72,8 @@ const site = new URL(url(""), Astro.site).toString().replace(/\/$/, "");
               <h3>{p.title} <span class="cv__sub">· {p.kicker}</span></h3>
               <span class="cv__when">{p.year}</span>
             </div>
-            <ul>{bullets[p.slug].map((b) => <li>{b}</li>)}</ul>
-            <p class="cv__stack">{p.stack.slice(0, 7).join(" · ")} — {p.links[0].href.replace("https://", "")}</p>
+            <ul>{(bullets[p.slug] ?? [p.tagline]).map((b) => <li>{b}</li>)}</ul>
+            <p class="cv__stack">{p.stack.slice(0, 7).join(" · ")} — {(p.links.find((l) => l.kind === "github") ?? p.links[0]).href.replace("https://", "")}</p>
           </div>
         ))
       }
@@ -88,7 +96,13 @@ const site = new URL(url(""), Astro.site).toString().replace(/\/$/, "");
             ))
         }
         <h2 class="cv__h2-gap">Certifications</h2>
-        <ul class="cv__plain">{credentials.map((c) => <li>{c.title} <span class="cv__sub">· {c.org}</span></li>)}</ul>
+        {
+          [...certGroups].map(([group, items]) => (
+            <p class="cv__cert">
+              <strong>{group}:</strong> {items.join("; ")}
+            </p>
+          ))
+        }
       </div>
       <div>
         <h2>Skills</h2>
@@ -130,7 +144,7 @@ const site = new URL(url(""), Astro.site).toString().replace(/\/$/, "");
   .cv__stack { margin-top: 0.8mm; font-family: var(--font-mono); font-size: 7.6pt; color: #6b6e75; }
   .cv__org { color: #45474c; }
   .cv__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
-  .cv__plain { list-style: none; padding-left: 0 !important; }
+  .cv__cert + .cv__cert { margin-top: 1mm; }
   .cv__skills + .cv__skills { margin-top: 1.5mm; }
   @media (max-width: 640px) {
     .cv__head, .cv__line { flex-direction: column; align-items: flex-start; }
@@ -138,10 +152,10 @@ const site = new URL(url(""), Astro.site).toString().replace(/\/$/, "");
     .cv__cols { grid-template-columns: 1fr; }
   }
   @media print {
-    @page { size: A4; margin: 10mm 12mm; }
+    @page { size: A4; margin: 8mm 11mm; }
     :global(.nav), :global(.footer), .toolbar, :global(.skip), :global(.toast) { display: none !important; }
     :global(html), :global(body) { background: #fff !important; }
     :global(body::before) { display: none; }
-    .cv { width: auto; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+    .cv { width: auto; margin: 0; padding: 0; box-shadow: none; border-radius: 0; font-size: 9.2pt; }
   }
 </style>
