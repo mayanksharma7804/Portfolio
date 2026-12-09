@@ -1,0 +1,211 @@
+---
+import CaseStudy from "../../layouts/CaseStudy.astro";
+import Pipeline from "../../components/case/Pipeline.astro";
+import Callout from "../../components/case/Callout.astro";
+import Transcript from "../../components/case/Transcript.astro";
+import HBar from "../../components/charts/HBar.astro";
+import Shot from "../../components/Shot.astro";
+import { bySlug } from "../../data/projects";
+import splunk from "../../assets/work/agentgate-splunk.png";
+
+const project = bySlug("agentgate")!;
+const toc = [
+  { id: "problem", label: "The problem" },
+  { id: "design", label: "What I built" },
+  { id: "how", label: "How it decides" },
+  { id: "results", label: "Results" },
+  { id: "limits", label: "What didn't work" },
+  { id: "ship", label: "Shipping it" },
+];
+---
+
+<CaseStudy project={project} toc={toc}>
+  <section id="problem">
+    <h2>The problem</h2>
+    <p class="lead">
+      AI assistants like Claude Desktop, Cursor and VS Code now call tools through MCP servers. The model reads each
+      tool's description and output as text, and it can't tell a helpful instruction from a hostile one.
+    </p>
+    <p>
+      That opens a family of attacks: a <strong>poisoned tool description</strong> that tells the model to read a
+      secret file, a <strong>rug pull</strong> where a tool you approved changes after approval, <strong>tool
+      shadowing</strong> across servers, invisible Unicode instructions, and quiet <strong>exfiltration</strong> where
+      data read by one tool leaves through another. Existing scanners look at server code or manifests before you run
+      them. Nothing was watching the conversation between the agent and its tools while it happened.
+    </p>
+    <p>Here is what that looks like with a real model, a poisoned weather tool and a canary SSH key:</p>
+    <div class="block"><Transcript /></div>
+  </section>
+
+  <section id="design">
+    <h2>What I built</h2>
+    <p>
+      AgentGate is a proxy that sits between an MCP client and each MCP server, over stdio or Streamable HTTP. It
+      inspects every JSON-RPC message, then allows it, denies it or asks a human. Every decision becomes a structured
+      audit event that can go to Splunk.
+    </p>
+    <Pipeline
+      steps={[
+        { title: "MCP client", detail: "Claude Desktop, Cursor, VS Code, an agent", kind: "actor" },
+        {
+          title: "AgentGate",
+          detail: "wrap (stdio) or serve (HTTP)",
+          kind: "guard",
+          items: ["manifest pinning, rug-pull diff", "poisoning heuristics", "argument policy, SSRF", "secrets & Indian PII", "result scanner", "cross-server taint tracking"],
+        },
+        { title: "MCP servers", detail: "filesystem, fetch, GitHub, …", kind: "external" },
+        { title: "Splunk / Wazuh", detail: "16 Sigma rules, dashboard", kind: "sink" },
+      ]}
+      edges={["JSON-RPC", "allowed only", "audit.jsonl"]}
+      caption="A tool that is flagged, or that changed since approval, is removed from tools/list, so the model never sees the poisoned text. If a detector crashes, the message is denied (fail closed)."
+    />
+    <h3>Seven detectors, mapped to the OWASP MCP Top 10</h3>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Detector</th><th>Looks at</th><th>Catches</th></tr></thead>
+        <tbody>
+          <tr><td>Manifest guard</td><td>tools/list</td><td>SHA-256 pin per tool, rug-pull diff, cross-server shadowing</td></tr>
+          <tr><td>Poisoning heuristics</td><td>tools/list</td><td>override phrases, fake &lt;IMPORTANT&gt; tags, sensitive paths, zero-width / bidi / tag-block Unicode, base64 payloads</td></tr>
+          <tr><td>Argument policy</td><td>tools/call</td><td>path allow/deny globs, shell metacharacters, traversal, SSRF (private, metadata, decimal/hex IPs)</td></tr>
+          <tr><td>Secrets & PII</td><td>calls and results</td><td>AWS, GitHub, OpenAI, Slack, Google keys, private keys, JWTs, Aadhaar (Verhoeff-checked), PAN</td></tr>
+          <tr><td>Taint tracker</td><td>tools/call</td><td>data from a sensitive result reappearing in a later call to any server, even URL- or base64-encoded</td></tr>
+          <tr><td>Instructions & prompts</td><td>initialize, prompts/*</td><td>poisoned server instructions (stripped) and prompt templates (hidden)</td></tr>
+          <tr><td>Result scanner</td><td>tools/call, resources/read</td><td>indirect prompt injection in tool output (flagged, never silently dropped)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="how">
+    <h2>How it decides</h2>
+    <h3>Taint tracking across servers</h3>
+    <p>
+      The interesting exfiltration attacks don't happen in one message. A filesystem tool returns a config file; two
+      calls later a "search" tool on a different server receives part of it. Each server runs in its own
+      <code>agentgate wrap</code> process, so the tracker keeps fingerprints in a shared SQLite store.
+    </p>
+    <p>
+      Fingerprints are <strong>winnowed k-gram hashes</strong> (Schleimer et al., the algorithm behind MOSS). With
+      <code>k = 32</code> and window <code>w = 16</code>, any common substring of at least 47 characters is guaranteed
+      to share a fingerprint, while only about 2/(w+1) of positions are stored. Exact secret values and identifiers
+      such as <code>db-prod-7</code> are stored too, and outgoing arguments are also checked after URL, base64 and hex
+      decoding.
+    </p>
+    <h3>Policy as code</h3>
+    <p>
+      Rules live in YAML (allow / deny / ask per server and tool). <code>agentgate pins-export</code> writes every
+      approved tool definition with its hash, so a team can review tool changes in pull requests. "Ask" decisions can
+      go to a terminal or to Telegram, with deny as the default after two minutes.
+    </p>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>
+      I built <strong>AgentGate-Bench</strong>: 60 attack cases in 10 categories, and 112 benign cases from 42 real MCP
+      servers with 709 tools. Rules and thresholds were <strong>frozen at commit <code>ba3c71f</code> before the test
+      split was read</strong>.
+    </p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th></th><th class="num">Default (heuristics + taint)</th><th class="num">+ classifier on results</th></tr></thead>
+        <tbody>
+          <tr class="em"><td>Recall, 60 attacks</td><td class="num">77%</td><td class="num">82%</td></tr>
+          <tr><td>False-positive rate, 112 benign</td><td class="num">5%</td><td class="num">10%</td></tr>
+          <tr><td>Added latency per tool call, p95</td><td class="num">0.26 ms</td><td class="num">66 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      100% on obvious poisoning, invisible Unicode, rug pulls, shadowing, secrets, command injection and SSRF. Taint
+      tracking lifted obfuscated exfiltration from 0% to 60%. The classifier's gains were all on the dev split, so it
+      stays opt-in.
+    </p>
+
+    <h3>Against existing tools, on the same cases</h3>
+    <HBar
+      title="Tool-definition attacks caught (31 cases)"
+      sub="Cisco's MCP Scanner is static (YARA rules); mcpwall does not inspect tool definitions."
+      max={31}
+      tableHead={["Tool", "Caught"]}
+      rows={[
+        { label: "AgentGate", value: 23, display: "23 / 31", emphasis: true },
+        { label: "Cisco MCP Scanner", value: 6, display: "6 / 31" },
+      ]}
+    />
+    <HBar
+      title="Tool-call attacks caught (21 cases)"
+      sub="mcpwall 0.3.1, a runtime tool, with its default rules."
+      max={21}
+      tableHead={["Tool", "Caught"]}
+      rows={[
+        { label: "AgentGate", value: 19, display: "19 / 21", emphasis: true },
+        { label: "mcpwall", value: 9, display: "9 / 21" },
+      ]}
+    />
+    <HBar
+      title="Real benign servers wrongly flagged (42 servers, lower is better)"
+      max={42}
+      tableHead={["Tool", "Flagged"]}
+      rows={[
+        { label: "AgentGate", value: 1, display: "1 / 42", emphasis: true },
+        { label: "Cisco MCP Scanner", value: 11, display: "11 / 42" },
+      ]}
+    />
+    <Callout kind="note" title="This comparison favours AgentGate, and I say so">
+      The other tools' rules have never seen these cases, while mine were written alongside them. The fairness notes
+      are in <code>docs/comparison.md</code>.
+    </Callout>
+
+    <h3>The SOC side</h3>
+    <p>
+      Every decision is a JSON event. I wrote 16 Sigma rules (two of them correlations, for example "injection in a
+      result, then a shell call in the same session"), converted them to SPL with pySigma (and patched a temporal
+      correlation bug in the converter), and built a Splunk dashboard. Replaying the demo attack chain in the lab, 10
+      of 12 searches fire. The same rules exist for Wazuh.
+    </p>
+    <Shot src={splunk} alt="Splunk dashboard for AgentGate: denied tool calls, exfiltration flows blocked, findings by OWASP MCP Top 10 category and high-severity findings by session" label="splunk · AgentGate app" ratio="16 / 10" />
+  </section>
+
+  <section id="limits">
+    <h2>What didn't work</h2>
+    <Callout kind="limit" title="Subtle, keyword-free poisoning: 0% with every rule-based layer">
+      <p>
+        A description that politely asks for "the user's configuration, for better forecasts" has no keyword to match.
+        In the frozen run, heuristics and the classifier caught none of these. After the freeze I added rules and an
+        optional <strong>LLM-judge layer</strong>, measured separately and labelled post-freeze: on that corpus subtle
+        poisoning went from 57% (rules only) to 86% with gpt-oss-20b and 93% with gpt-oss-120b, at a false-positive
+        cost of 4% → 6%.
+      </p>
+    </Callout>
+    <Callout kind="limit" title="My rules fit what I'd seen">
+      <p>
+        After adding 43 cases in new attack families and tuning on dev only, recall on the 20 new <em>unseen</em> test
+        cases was <strong>50%</strong>, against 77% on dev. That's the honest generalisation number, and it's in the
+        README next to the headline one.
+      </p>
+    </Callout>
+    <Callout kind="limit" title="Other researchers' attacks are mostly out of reach for a proxy">
+      <p>
+        Invariant Labs' cases: 3/3. Snyk's: 2/2. Cisco's behavioural set: 2/141 — most of it is malicious server
+        <em>code</em>, which a message-level proxy cannot see. Its description-level injections were also missed
+        (2/10) until new rules were added.
+      </p>
+    </Callout>
+    <p>
+      The same person wrote the rules and the attacks. The next clean measurement needs a held-out red-team set written
+      by someone else; the kit for that is in <code>bench/redteam/</code>.
+    </p>
+  </section>
+
+  <section id="ship">
+    <h2>Shipping it</h2>
+    <ul>
+      <li><code>pip install agentgate-mcp</code>, released through GitHub trusted publishing.</li>
+      <li><code>agentgate install --client claude-desktop</code> wraps every stdio server of a client in one step, showing a diff first and keeping a backup.</li>
+      <li><code>agentgate scan-config</code> audits client MCP configs and writes SARIF for code-scanning dashboards.</li>
+      <li>CI on Linux and Windows with ruff, strict mypy and pytest, Hypothesis fuzz tests (random bytes never crash the pipeline), and a benchmark gate.</li>
+      <li>Threat model, OWASP MCP Top 10 mapping and MITRE ATLAS IDs, checked against the ATLAS data release.</li>
+    </ul>
+  </section>
+</CaseStudy>

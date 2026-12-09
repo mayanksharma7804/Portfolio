@@ -1,0 +1,166 @@
+---
+import CaseStudy from "../../layouts/CaseStudy.astro";
+import Pipeline from "../../components/case/Pipeline.astro";
+import Callout from "../../components/case/Callout.astro";
+import Weights from "../../components/charts/Weights.astro";
+import HBar from "../../components/charts/HBar.astro";
+import { bySlug } from "../../data/projects";
+
+const project = bySlug("fedguard")!;
+const toc = [
+  { id: "problem", label: "The problem" },
+  { id: "idea", label: "The idea" },
+  { id: "data", label: "Getting the data right" },
+  { id: "results", label: "Results" },
+  { id: "limits", label: "What didn't work" },
+  { id: "rigour", label: "How we kept it honest" },
+  { id: "team", label: "Team" },
+];
+---
+
+<CaseStudy project={project} toc={toc}>
+  <section id="problem">
+    <h2>The problem</h2>
+    <p class="lead">
+      Hospitals, banks and ISPs each see a slice of the attacks on the internet. A shared intrusion detector would be
+      better than any of their own, but none of them can hand over raw network traffic.
+    </p>
+    <p>
+      <strong>Federated learning</strong> lets them train one model by sharing only model updates.
+      <strong>Differential privacy</strong> (DP-SGD) adds calibrated noise to those updates so they don't leak
+      individual records. And because some participants might be malicious, <strong>robust aggregators</strong> such as
+      AutoGM down-weight updates that look far from the rest.
+    </p>
+    <p>
+      Put the last two together and they fight. To a robust aggregator, privacy noise looks like an attack. The clients
+      that protect their data most add the most noise, so they are the ones that get silenced.
+    </p>
+  </section>
+
+  <section id="idea">
+    <h2>The idea</h2>
+    <p>
+      Privacy noise isn't arbitrary: its size follows from settings each client already knows. So in FedGuard each
+      client declares <code>(σ, C, B, T, lr)</code> (noise multiplier, clipping norm, batch size, local steps, learning
+      rate), and the server predicts how far that noise alone should move the update:
+    </p>
+    <pre><code>r = lr · σ · C · √(T · d) / B</code></pre>
+    <p>
+      The server then distrusts only the displacement that noise and normal differences between clients cannot explain,
+      using a residual <code>√(dist² − r_eff²)</code> (the noise is orthogonal to the signal, so the two add in
+      quadrature) and a robust allowance of <code>median + k · MAD</code> over the residuals.
+    </p>
+    <Pipeline
+      steps={[
+        { title: "10 clients", detail: "local CNN-LSTM, DP-SGD (Opacus), declare σ, C, B, T, lr", kind: "actor" },
+        { title: "FedGuard server", kind: "guard", items: ["predict noise radius r per client", "residual beyond the noise", "robust allowance (median + k·MAD)", "weight each update"] },
+        { title: "Shared IDS model", detail: "10 traffic classes", kind: "sink" },
+      ]}
+      edges={["noisy updates", "weighted average"]}
+    />
+  </section>
+
+  <section id="data">
+    <h2>Getting the data right first</h2>
+    <p>
+      The dataset is NF-UNSW-NB15-v2: 2.39 million network flows. Once identifier columns were removed,
+      <strong>95.5% of the rows were exact duplicates</strong> of other rows. One "feature", <code>DNS_QUERY_ID</code>,
+      was itself an identifier hiding about 131,000 duplicate benign flows, and every attack flow came from 4 of the 40
+      source addresses. A model could score well just by memorising hosts.
+    </p>
+    <p>
+      After de-duplication 104,022 unique flows remain, and a leakage test caught one test row that had collided with a
+      training row through float32 rounding. Our numbers are lower than papers that keep the duplicates, and not directly
+      comparable with them. We say that up front.
+    </p>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <h3>The prediction works</h3>
+    <p>
+      Experiment E0 trained the same client twice from the same model with the same batches, once with noise and once
+      without, and measured the difference. Across 150 pairs, <strong>measured / predicted = 1.000 to 1.005</strong>:
+      the formula is right to within about 1%, and the noise is orthogonal to the signal (cosine −0.002 to −0.008).
+    </p>
+    <h3>Mixed privacy: the core claim</h3>
+    <p>
+      Ten clients choose ε = 1, 3 or 8 (smaller ε means more privacy and more noise). Test macro-F1, mean ± standard
+      deviation over seeds 42, 43 and 44:
+    </p>
+    <Weights />
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Aggregator</th><th class="num">Macro-F1</th><th class="num">Honest clients sidelined</th></tr></thead>
+        <tbody>
+          <tr><td>FedAvg (no robustness)</td><td class="num">0.190 ± 0.012</td><td class="num">by sample size only</td></tr>
+          <tr><td>AutoGM (tuned)</td><td class="num">0.219 ± 0.033</td><td class="num">40%</td></tr>
+          <tr class="em"><td>FedGuard</td><td class="num">0.214 ± 0.038</td><td class="num">0.4%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      AutoGM gave every ε = 1 client zero weight in every round. FedGuard gave every honest client close to its fair
+      share, at the same accuracy. Across non-IID levels and privacy settings, AutoGM sidelined 27–40% of honest
+      clients; FedGuard at most 10%.
+    </p>
+    <HBar
+      title="Honest clients sidelined under mixed privacy (lower is better)"
+      max={40}
+      tableHead={["Aggregator", "Honest-client rejection rate"]}
+      rows={[
+        { label: "AutoGM", value: 40, display: "40%" },
+        { label: "FedGuard", value: 0.4, display: "0.4%", emphasis: true },
+      ]}
+    />
+  </section>
+
+  <section id="limits">
+    <h2>What didn't work</h2>
+    <Callout kind="limit" title="Neither robust aggregator stops attackers hidden inside heavy noise">
+      <p>
+        With one shared ε = 3 and 30% attackers, FedGuard and AutoGM are tied (paired per-seed differences −0.018 to
+        +0.011). Both remove Gaussian attackers, but neither keeps sign-flip or label-flip attackers below their share:
+        under noise of length ~13, a sign-flipped update moves only ~1–1.5 further than an honest one. No distance-based
+        rule can see that.
+      </p>
+      <p>
+        Under mixed privacy with 30% sign-flip attackers, both robust aggregators fell <em>below</em> plain FedAvg
+        (0.118 and 0.113 vs 0.153), and at 40% attackers every method broke. FedGuard's contribution is fairness to
+        honest private clients, not stronger attack detection inside heavy noise.
+      </p>
+    </Callout>
+    <Callout kind="limit" title="Privacy is expensive at this scale">
+      With 1–19k records per client and a 40k-parameter model, record-level DP roughly halves macro-F1 (0.51 without DP,
+      0.25 at ε = 8) and the rare attack classes aren't learned at all under DP. Binary attack-vs-benign detection
+      mostly survives, so we report it alongside macro-F1.
+    </Callout>
+    <Callout kind="note" title="Honest declarations are assumed">
+      An attacker that declares a large σ is forgiven more. A partial check exists (an update much shorter than its
+      declared noise is suspicious, because high-dimensional noise length concentrates) and is future work.
+    </Callout>
+  </section>
+
+  <section id="rigour">
+    <h2>How we kept it honest</h2>
+    <ul>
+      <li><strong>58 numbered findings</strong>: bugs, decisions, measurements, results, in the order we found them. Superseded results stay in the log, struck through.</li>
+      <li><strong>A parity check caught our biggest bug.</strong> Comparing our simulation engine with the Flower framework showed clients being trained one after another instead of averaged. After the fix the two agree to 1e-16.</li>
+      <li><strong>E0 caught a second one.</strong> The declared noise radius was 5–20% too small for small clients, because Opacus samples batches at rate 1/⌈n/B⌉, not B/n. It was fixed and regression-tested before any baseline ran.</li>
+      <li><strong>Settings frozen on validation</strong> before any FedGuard test result was read.</li>
+      <li><strong>207 tracked runs</strong> in one results file, with seeds and configs, trained on our laptops and on Kaggle T4 GPUs. The same run on two T4s is bit-identical; a T4 against a laptop RTX 3050 differs by 0.0034 macro-F1, so we don't claim differences smaller than that.</li>
+    </ul>
+  </section>
+
+  <section id="team">
+    <h2>Team</h2>
+    <p>
+      FedGuard is our B.Tech final-year project at AKGEC, built by <strong>Mayank Sharma, Harshit Singhal, Harsh
+      Tripathi, Vaishali Deshwal and Anuj Kumar</strong>.
+    </p>
+    <p>
+      Stack: PyTorch, Opacus for DP-SGD, Flower for the federated deployment and the parity check, a CNN-LSTM with
+      40,266 parameters (no BatchNorm, so it's DP-compatible), pytest.
+    </p>
+  </section>
+</CaseStudy>

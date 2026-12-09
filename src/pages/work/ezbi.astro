@@ -1,0 +1,203 @@
+---
+import CaseStudy from "../../layouts/CaseStudy.astro";
+import Pipeline from "../../components/case/Pipeline.astro";
+import Callout from "../../components/case/Callout.astro";
+import HBar from "../../components/charts/HBar.astro";
+import Shot from "../../components/Shot.astro";
+import { bySlug } from "../../data/projects";
+import viewer from "../../assets/work/ezbi-viewer.png";
+import download from "../../assets/work/ezbi-download.png";
+
+const project = bySlug("ezbi")!;
+const toc = [
+  { id: "problem", label: "The problem" },
+  { id: "threat-model", label: "Threat model" },
+  { id: "design", label: "What I built" },
+  { id: "results", label: "Escape suite" },
+  { id: "speed", label: "Speed" },
+  { id: "ci", label: "CI as a security gate" },
+  { id: "limits", label: "What didn't work" },
+];
+---
+
+<CaseStudy project={project} toc={toc}>
+  <section id="problem">
+    <h2>The problem</h2>
+    <p class="lead">
+      A "delivery failed" SMS, a KYC-update mail, a file share in a group chat: phishing and drive-by pages arrive as
+      links, and opening one in your real browser runs its code next to your logged-in sessions.
+    </p>
+    <p>
+      Remote browser isolation fixes that by running the page somewhere else and sending you pixels, but it's sold to
+      enterprises. The open-source way to get it is "run Chrome in Docker", and the usual recipe for making that work is
+      <code>--no-sandbox</code>, <code>CAP_SYS_ADMIN</code> and <code>seccomp=unconfined</code>: it turns off the very
+      isolation you wanted.
+    </p>
+    <p>
+      <strong>EZBI v1, my own first version, used exactly that recipe.</strong> It also didn't build, and the URL was
+      interpolated into a shell command. v2 is a rewrite around a threat model, with every claim tested. v1 is kept on
+      a branch for comparison.
+    </p>
+  </section>
+
+  <section id="threat-model">
+    <h2>Threat model</h2>
+    <p>Four attackers, from the most likely to the strongest:</p>
+    <ol>
+      <li><strong>A malicious page</strong> in the sandbox: phishing kit, exploit kit, drive-by download.</li>
+      <li><strong>A malicious page plus a browser exploit</strong>: code execution as the browser user inside the sandbox. The escape suite assumes this.</li>
+      <li><strong>A malicious page in your real browser</strong> that knows EZBI exists and sends requests to <code>localhost:8000</code> (cross-site requests, DNS rebinding).</li>
+      <li><strong>Another local program</strong> that talks to the gateway or tries to watch someone's stream.</li>
+    </ol>
+    <p>
+      The assets are the host, the LAN and the cloud credentials reachable from it (169.254.169.254), your real browser
+      profile, other people's sandboxes, and the Docker socket the gateway holds. Every control in the design doc points
+      at one of these threats and at the probe that checks it.
+    </p>
+  </section>
+
+  <section id="design">
+    <h2>What I built</h2>
+    <Pipeline
+      steps={[
+        { title: "Chrome extension", detail: "context menu, webmail link interception, viewer tab", kind: "actor" },
+        { title: "Gateway", detail: "API key, Host allowlist, 1-use stream tokens, RFB-aware relay", kind: "guard" },
+        { title: "Sandbox", detail: "one network + container per session: Chromium on Xvnc, gVisor", kind: "guard" },
+        { title: "Egress proxy", detail: "public IPs only, ports 80/443, logs every host", kind: "guard" },
+        { title: "Internet", kind: "external" },
+      ]}
+      edges={["localhost", "VNC", "only route", ""]}
+    />
+    <h3>The sandbox</h3>
+    <p>
+      Debian with Chromium and TigerVNC's <code>Xvnc</code>, running as a non-root user with a read-only root
+      filesystem, <code>noexec</code> tmpfs, every capability dropped, <code>no-new-privileges</code>, CPU, memory and
+      PID limits, and the gVisor runtime. <strong>Chromium keeps its own sandbox.</strong> It needs user, PID and network
+      namespaces, which Docker's default seccomp profile only allows with <code>CAP_SYS_ADMIN</code>. So a small script
+      takes Docker's upstream profile at a pinned commit and adds exactly <code>clone</code>, <code>unshare</code> and
+      <code>chroot</code>. <code>mount</code>, <code>setns</code>, <code>bpf</code> and <code>ptrace</code> stay
+      blocked. On Ubuntu hosts, which restrict unprivileged user namespaces through AppArmor, a profile based on Docker's
+      default adds only <code>userns</code>.
+    </p>
+    <h3>The network</h3>
+    <p>
+      Each session gets its own <code>internal</code> Docker network, a /29 with no host address on the bridge, shared
+      only by the gateway (.2), the egress proxy (.3) and the sandbox (.4). Sandboxes can't see each other, the LAN or
+      the host. There's no DNS resolver inside the sandbox, so DNS tunnelling has nowhere to go. The egress proxy
+      resolves names itself, refuses any host where <em>any</em> answer is private, loopback, link-local, CGNAT or
+      reserved, and connects to the address it checked, which defeats DNS rebinding.
+    </p>
+    <h3>The gateway</h3>
+    <p>
+      The API listens only on its front-network address, so it's unreachable from session networks, and it refuses
+      requests from the session address pool anyway. Requests need an API key in an <code>Authorization</code> header,
+      which a cross-site page can't add without a CORS preflight that is never granted. The stream uses single-use,
+      60-second HMAC tokens and only accepts the extension's Origin. The relay parses the client half of the VNC
+      protocol: it drops clipboard messages and counts only real key and pointer events for the idle timeout, because
+      the viewer keeps requesting frames even when you do nothing.
+    </p>
+    <Shot src={viewer} alt="The EZBI viewer tab: example.com in a gVisor sandbox, with a panel listing the hosts the page contacted and nothing blocked" label="EZBI viewer" />
+    <p>
+      The viewer shows a link-check chip (URLhaus and OpenPhish feeds, domain age from RDAP, look-alike brand domains)
+      and every host the page contacted. Downloads stay in the sandbox and die with it; you get the name, type from the
+      file's magic bytes, size and SHA-256, plus a VirusTotal hash lookup that uploads nothing.
+    </p>
+    <Shot src={download} alt="A downloaded archive listed as quarantined in the viewer with its type, size and SHA-256" label="quarantined download" />
+  </section>
+
+  <section id="results">
+    <h2>Escape suite</h2>
+    <p>
+      The suite assumes the worst realistic case: the attacker already runs code as the browser user inside the sandbox.
+      To make the host look like a cloud VM, the harness serves fake IAM credentials on 169.254.169.254 and an
+      unauthenticated Docker API on 0.0.0.0:2375. Each destructive probe gets a fresh sandbox, and probes that don't apply
+      to a profile are reported as n/a instead of counted.
+    </p>
+    <HBar
+      title="Attacks from inside the sandbox that were blocked"
+      sub="23 probes: network, privilege, resources, persistence. v1 had no egress proxy, so 3 proxy probes are n/a for it."
+      max={100}
+      tableHead={["Configuration", "Blocked"]}
+      rows={[
+        { label: "v1 container flags", value: 25, display: "5 / 20" },
+        { label: "v2 · runc, hardened", value: 95.7, display: "22 / 23", emphasis: true },
+        { label: "v2 · gVisor (default)", value: 100, display: "23 / 23", emphasis: true },
+      ]}
+    />
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Attack (as the browser user)</th><th>v1 flags</th><th>v2 runc</th><th>v2 gVisor</th></tr></thead>
+        <tbody>
+          <tr><td>Read cloud IAM credentials from 169.254.169.254</td><td>possible</td><td>blocked</td><td>blocked</td></tr>
+          <tr><td>Reach the host's Docker API on 0.0.0.0:2375</td><td>possible</td><td>blocked</td><td>blocked</td></tr>
+          <tr><td>Direct connection or DNS tunnelling around the proxy</td><td>possible</td><td>blocked</td><td>blocked</td></tr>
+          <tr><td>Root in the container holds CAP_SYS_ADMIN</td><td>possible</td><td>blocked</td><td>blocked</td></tr>
+          <tr><td>mount() inside a new user namespace</td><td>possible</td><td>blocked</td><td>blocked</td></tr>
+          <tr><td>Drop and run a binary; tamper with the root filesystem</td><td>possible</td><td>blocked</td><td>blocked</td></tr>
+          <tr><td>Host's /dev/shm shared with the sandbox</td><td>possible</td><td>blocked</td><td>blocked</td></tr>
+          <tr><td>Fork bomb, 2.5 GB memory bomb, no CPU cap</td><td>possible</td><td>blocked</td><td>blocked</td></tr>
+          <tr class="em"><td>Syscalls reach the host kernel directly</td><td>possible</td><td>possible</td><td>blocked</td></tr>
+          <tr><td>Another user's sandbox, the gateway API, cross-session persistence</td><td>blocked</td><td>blocked</td><td>blocked</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      From outside, seven attacks on the API and stream were all blocked: creating a sandbox without the key, DNS
+      rebinding, a CORS preflight from a web origin, watching a stream without a token, using a valid token from a web
+      page, replaying a used token, and opening <code>file://</code> or a shell-injection URL.
+    </p>
+  </section>
+
+  <section id="speed">
+    <h2>Speed</h2>
+    <p>Time from the API call until the page is visible, measured from the viewer. Median of 5 runs on a laptop (i5-1235U, WSL2):</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th></th><th class="num">API response</th><th class="num">Warm pool</th><th class="num">Cold start</th><th class="num">RAM</th></tr></thead>
+        <tbody>
+          <tr class="em"><td>gVisor (default)</td><td class="num">94 ms</td><td class="num">3.4 s</td><td class="num">7.5 s</td><td class="num">~285 MB</td></tr>
+          <tr><td>runc, hardened</td><td class="num">121 ms</td><td class="num">0.9 s</td><td class="num">1.5 s</td><td class="num">~225 MB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Getting there took three measured fixes. TigerVNC replaced x11vnc, whose library waited 2–6 s per connection to
+      sniff for WebSockets. The pool now pre-warms Chromium and hands it the URL through its singleton socket, about
+      1.2 s instead of a 6 s start under gVisor. And the CPU cap went to 4 cores, because gVisor's own kernel counts
+      against the quota. gVisor still costs about 2.5 s per page, and that's the price of the one probe runc can't block.
+    </p>
+  </section>
+
+  <section id="ci">
+    <h2>CI as a security gate</h2>
+    <p>
+      Every push builds the images on a GitHub runner, installs gVisor and the AppArmor profile, runs end-to-end smoke
+      tests on both runtimes, then runs the full escape suite with <code>--fail-on-possible</code>: if any attack
+      succeeds against v2, the build fails. The runner is a real Ubuntu 24.04 host with AppArmor on, which tests the one
+      thing a WSL laptop can't.
+    </p>
+    <p>
+      The first CI runs failed, and the reason was mine: the runner has 2 CPUs and Docker rejects a CPU limit above the
+      host's count. The cap is now <code>min(requested, host CPUs)</code>, and Docker errors come back as a clear 503
+      instead of a 500.
+    </p>
+  </section>
+
+  <section id="limits">
+    <h2>What didn't work, and what's left</h2>
+    <Callout kind="limit" title="The gateway holds the Docker socket">
+      That is root-equivalent on the host. It's reachable only on 127.0.0.1 with the API key, and not from any sandbox,
+      but a bug in the gateway's own code would be serious. A socket proxy that allows only the few Docker calls EZBI
+      makes would shrink this.
+    </Callout>
+    <Callout kind="limit" title="runc sandboxes share the host kernel and host UID 1000">
+      gVisor removes the first problem; user-namespace remapping would remove the second. In one of four runs, a
+      <code>docker exec</code> into another sandbox failed right after a fork bomb on runc. Three reruns didn't
+      reproduce it. It's recorded, not dropped.
+    </Callout>
+    <Callout kind="note" title="Isolation protects the machine, not your judgement">
+      A page can still show you a convincing login form, and send what you type to any public server. That's what the
+      link-check chip is for.
+    </Callout>
+  </section>
+</CaseStudy>

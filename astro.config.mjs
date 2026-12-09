@@ -3,10 +3,11 @@ import { defineConfig } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 
 // Deploy targets:
-//   user site  (repo "mayanksharma7804.github.io")  -> SITE_URL default, BASE_PATH "/"
-//   project site (repo "portfolio")                 -> BASE_PATH "/portfolio"
+//   this repo ("Portfolio") is a project site      -> https://mayanksharma7804.github.io/Portfolio/
+//   user site  (repo "mayanksharma7804.github.io")  -> BASE_PATH "/"
+
 const site = process.env.SITE_URL ?? "https://mayanksharma7804.github.io";
-const base = process.env.BASE_PATH ?? "/";
+const base = process.env.BASE_PATH ?? "/Portfolio";
 
 export default defineConfig({
   site,

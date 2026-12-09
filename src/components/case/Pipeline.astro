@@ -1,0 +1,73 @@
+---
+// Architecture as a left-to-right flow of boxes (top-to-bottom on narrow screens).
+// kind: actor (who/what talks), guard (the thing I built), external (outside world), sink (logs/SIEM)
+interface Step {
+  title: string;
+  detail?: string;
+  items?: string[];
+  kind?: "actor" | "guard" | "external" | "sink";
+}
+interface Props {
+  steps: Step[];
+  caption?: string;
+  edges?: string[]; // label on each arrow between steps (length = steps.length - 1)
+}
+const { steps, caption, edges = [] } = Astro.props;
+---
+
+<figure class="pipe wide" data-reveal>
+  <ol class="pipe__row" role="list">
+    {
+      steps.map((s, i) => (
+        <>
+          <li class:list={["pipe__node", `pipe__node--${s.kind ?? "actor"}`]}>
+            <p class="pipe__title">{s.title}</p>
+            {s.detail && <p class="pipe__detail">{s.detail}</p>}
+            {s.items && (
+              <ul role="list" class="pipe__items">
+                {s.items.map((it) => <li>{it}</li>)}
+              </ul>
+            )}
+          </li>
+          {i < steps.length - 1 && (
+            <li class="pipe__edge" aria-hidden="true">
+              <span class="pipe__arrow" />
+              {edges[i] && <span class="pipe__edge-label mono">{edges[i]}</span>}
+            </li>
+          )}
+        </>
+      ))
+    }
+  </ol>
+  {caption && <figcaption class="pipe__cap">{caption}</figcaption>}
+</figure>
+
+<style>
+  .pipe { margin-block: var(--space-l); }
+  .pipe__row { display: flex; align-items: stretch; gap: 0; padding: 0; list-style: none; }
+  .pipe__node {
+    flex: 1 1 0; min-width: 0; padding: 0.9rem 1rem; border-radius: var(--radius-m);
+    border: 1px solid var(--line-2); background: var(--surface); font-size: var(--step--1); line-height: 1.45;
+  }
+  .pipe__node--guard { flex-grow: 1.6; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+  .pipe__node--external { border-style: dashed; background: transparent; }
+  .pipe__node--sink { background: var(--bg-2); }
+  .pipe__title { color: var(--text); font-weight: 600; }
+  .pipe__node--guard .pipe__title { color: var(--accent); }
+  .pipe__detail { color: var(--muted); font-size: var(--step--2); margin-top: 0.2rem; }
+  .pipe__items { margin-top: 0.5rem; padding: 0; list-style: none; display: grid; gap: 0.2rem; font-size: var(--step--2); color: var(--text-2); }
+  .pipe__items li::before { content: "▸ "; color: var(--muted); }
+  .pipe__edge { flex: 0 0 2.6rem; position: relative; display: grid; place-items: center; }
+  .pipe__edge:has(.pipe__edge-label) { flex-basis: 5.5rem; }
+  .pipe__arrow { width: 100%; height: 1px; background: var(--line-2); position: relative; }
+  .pipe__arrow::after { content: ""; position: absolute; right: 0; top: -3px; border: 3.5px solid transparent; border-left: 6px solid var(--line-2); border-right: 0; }
+  .pipe__edge-label { position: absolute; top: calc(50% + 6px); left: 0; right: 0; text-align: center; font-size: 0.62rem; line-height: 1.3; color: var(--muted); }
+  .pipe__cap { margin-top: 0.7rem; font-size: var(--step--2); color: var(--muted); }
+  @media (max-width: 760px) {
+    .pipe__row { flex-direction: column; }
+    .pipe__edge, .pipe__edge:has(.pipe__edge-label) { flex-basis: 2.4rem; }
+    .pipe__arrow { width: 1px; height: 100%; }
+    .pipe__arrow::after { right: -3px; top: auto; bottom: 0; border: 3.5px solid transparent; border-top: 6px solid var(--line-2); border-bottom: 0; }
+    .pipe__edge-label { top: 50%; left: calc(50% + 10px); right: auto; text-align: left; white-space: nowrap; translate: 0 -50%; }
+  }
+</style>

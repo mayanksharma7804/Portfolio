@@ -1,0 +1,147 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { person, timeline, credentials, skills } from "../data/site";
+import { ordered } from "../data/projects";
+import { url } from "../data/url";
+
+const bullets: Record<string, string[]> = {
+  agentgate: [
+    "Runtime proxy between AI agents and MCP tool servers: 7 detectors incl. cross-server taint tracking with winnowed fingerprints; fail-closed; released on PyPI.",
+    "Built a 172-case benchmark (42 real servers, 709 tools): 77% recall, 5% false positives, 0.26 ms p95; caught 23/31 tool-definition attacks vs 6/31 for Cisco's MCP Scanner.",
+    "16 Sigma rules → Splunk SPL and Wazuh, OWASP MCP Top 10 and MITRE ATLAS mapping, CI on Linux + Windows.",
+  ],
+  greenwave: [
+    "Ambulance green corridors on a real 4.2 km Ghaziabad corridor (OSM/OSRM): queue-aware trigger cut delay at signals 80% in heavy traffic, with 6.5× less disruption than a 250 m geofence (300 paired runs).",
+    "Ed25519-signed requests bound to a live dispatch, replay/freshness/motion checks, hash-chained audit log: 0 of 6,000 forged or replayed requests accepted; 8,381/8,381 legitimate.",
+  ],
+  ezbi: [
+    "Disposable browser isolation: per-session internal networks, SSRF-safe egress proxy, gVisor, Chromium's own sandbox kept on via a minimal seccomp change; Chrome MV3 extension.",
+    "Escape suite in CI: 23/23 attacks blocked on gVisor vs 5/20 with the v1 container flags; 7/7 API attacks blocked; page visible in 3.4 s from a warm pool.",
+  ],
+  fedguard: [
+    "Final-year team project (5): noise-aware aggregation for federated intrusion detection under differential privacy; predicted DP noise within 1% of measured.",
+    "Under mixed privacy, sidelined 0.4% of honest clients vs 40% for AutoGM at equal macro-F1; 207 reproducible runs, 58 documented findings.",
+  ],
+};
+const projects = ordered();
+const site = new URL(url(""), Astro.site).toString().replace(/\/$/, "");
+---
+
+<Base title="Résumé" description={`${person.name}: one-page résumé.`}>
+  <div class="container toolbar">
+    <a class="btn btn--ghost" href={url("")}><Icon name="arrow-left" /> Back to site</a>
+    <button class="btn btn--primary" type="button" onclick="window.print()"><Icon name="print" /> Print / Save as PDF</button>
+  </div>
+
+  <article class="cv">
+    <header class="cv__head">
+      <div>
+        <h1>{person.name}</h1>
+        <p class="cv__role">Security engineering · Detection · Backend (Python)</p>
+      </div>
+      <ul class="cv__contact" role="list">
+        <li><a href={`mailto:${person.email}`}>{person.email}</a></li>
+        <li><a href={person.linkedin}>{person.linkedin.replace("https://", "")}</a></li>
+        <li><a href={person.github}>{person.github.replace("https://", "")}</a></li>
+        <li><a href={site}>{site.replace("https://", "")}</a></li>
+        <li>{person.location}</li>
+      </ul>
+    </header>
+
+    <p class="cv__summary">
+      Final-year CSE student who builds security tools and measures them: AI-agent security, container isolation,
+      detection engineering and privacy-preserving ML. Every project below ships with an attack suite or benchmark and
+      reports its limitations. Looking for full-time roles from 2027.
+    </p>
+
+    <section>
+      <h2>Projects</h2>
+      {
+        projects.map((p) => (
+          <div class="cv__item">
+            <div class="cv__line">
+              <h3>{p.title} <span class="cv__sub">· {p.kicker}</span></h3>
+              <span class="cv__when">{p.year}</span>
+            </div>
+            <ul>{bullets[p.slug].map((b) => <li>{b}</li>)}</ul>
+            <p class="cv__stack">{p.stack.slice(0, 7).join(" · ")} — {p.links[0].href.replace("https://", "")}</p>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="cv__cols">
+      <div>
+        <h2>Experience &amp; education</h2>
+        {
+          timeline
+            .filter((t) => t.kind !== "project")
+            .map((t) => (
+              <div class="cv__item">
+                <div class="cv__line">
+                  <h3>{t.title}</h3>
+                  <span class="cv__when">{t.when}</span>
+                </div>
+                <p class="cv__org">{t.org}{t.body ? ` — ${t.body}` : ""}</p>
+              </div>
+            ))
+        }
+        <h2 class="cv__h2-gap">Certifications</h2>
+        <ul class="cv__plain">{credentials.map((c) => <li>{c.title} <span class="cv__sub">· {c.org}</span></li>)}</ul>
+      </div>
+      <div>
+        <h2>Skills</h2>
+        {
+          skills.map((g) => (
+            <p class="cv__skills">
+              <strong>{g.group}:</strong> {g.items.map((s) => s.name).join("; ")}
+            </p>
+          ))
+        }
+      </div>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .toolbar { display: flex; justify-content: space-between; gap: 1rem; padding-block: var(--space-l) var(--space-m); }
+  .cv {
+    width: min(100% - 2 * var(--gutter), 210mm); margin: 0 auto var(--space-3xl);
+    padding: clamp(1.25rem, 4vw, 14mm); background: #fff; color: #15161a;
+    border-radius: 6px; box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.45);
+    font-size: 9.6pt; line-height: 1.42; font-family: var(--font-sans);
+  }
+  .cv a { color: inherit; text-decoration: none; }
+  .cv__head { display: flex; justify-content: space-between; gap: 1rem; align-items: flex-end; padding-bottom: 3mm; border-bottom: 1.5px solid #15161a; }
+  .cv h1 { font-family: var(--font-serif); font-weight: 400; font-size: 26pt; letter-spacing: -0.01em; line-height: 1; }
+  .cv__role { margin-top: 1.5mm; color: #45474c; }
+  .cv__contact { text-align: right; font-size: 8.4pt; color: #45474c; display: grid; gap: 0.3mm; }
+  .cv__summary { margin-top: 3mm; color: #2a2b30; }
+  .cv h2 { margin-top: 4.5mm; margin-bottom: 1.5mm; font-family: var(--font-mono); font-size: 8pt; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #3f6d0c; }
+  .cv__h2-gap { margin-top: 4mm; }
+  .cv h3 { font-size: 10pt; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
+  .cv__sub { font-weight: 400; color: #6b6e75; }
+  .cv__item + .cv__item { margin-top: 2.4mm; }
+  .cv__line { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+  .cv__when { font-family: var(--font-mono); font-size: 8pt; color: #6b6e75; white-space: nowrap; }
+  .cv ul { margin-top: 0.8mm; padding-left: 4mm; }
+  .cv li + li { margin-top: 0.5mm; }
+  .cv__stack { margin-top: 0.8mm; font-family: var(--font-mono); font-size: 7.6pt; color: #6b6e75; }
+  .cv__org { color: #45474c; }
+  .cv__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+  .cv__plain { list-style: none; padding-left: 0 !important; }
+  .cv__skills + .cv__skills { margin-top: 1.5mm; }
+  @media (max-width: 640px) {
+    .cv__head, .cv__line { flex-direction: column; align-items: flex-start; }
+    .cv__contact { text-align: left; }
+    .cv__cols { grid-template-columns: 1fr; }
+  }
+  @media print {
+    @page { size: A4; margin: 10mm 12mm; }
+    :global(.nav), :global(.footer), .toolbar, :global(.skip), :global(.toast) { display: none !important; }
+    :global(html), :global(body) { background: #fff !important; }
+    :global(body::before) { display: none; }
+    .cv { width: auto; margin: 0; padding: 0; box-shadow: none; border-radius: 0; }
+  }
+</style>

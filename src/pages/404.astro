@@ -1,0 +1,31 @@
+---
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { url } from "../data/url";
+---
+
+<Base title="Not found" noindex>
+  <section class="nf container">
+    <p class="nf__code mono">HTTP/1.1 404 · Forbidden by nobody, just gone</p>
+    <h1 class="display nf__title">This page was destroyed <em>along with its sandbox.</em></h1>
+    <p class="nf__text">
+      Whatever was here, it isn't now. No cookies survived, nothing was written to disk, and no one was harmed.
+    </p>
+    <pre class="nf__log mono" aria-hidden="true"><code>session  closed   reason=not_found
+network  removed  ezbi-s-404
+egress   blocked  0 requests leaked</code></pre>
+    <div class="nf__cta">
+      <a class="btn btn--primary" href={url("")}><Icon name="arrow-left" /> Back to the home page</a>
+      <button class="btn" type="button" data-palette-open>Search the site <kbd>/</kbd></button>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-block: clamp(4rem, 10vw, 9rem); display: grid; gap: var(--space-m); max-width: 52rem; }
+  .nf__code { color: var(--critical); font-size: var(--step--1); }
+  .nf__title { font-size: var(--step-5); }
+  .nf__text { color: var(--text-2); font-size: var(--step-1); max-width: 46ch; }
+  .nf__log { padding: var(--space-s) var(--space-m); border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface); color: var(--muted); font-size: var(--step--1); overflow-x: auto; }
+  .nf__cta { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+</style>

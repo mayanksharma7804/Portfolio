@@ -1,0 +1,175 @@
+---
+import CaseStudy from "../../layouts/CaseStudy.astro";
+import Pipeline from "../../components/case/Pipeline.astro";
+import Callout from "../../components/case/Callout.astro";
+import Tradeoff from "../../components/charts/Tradeoff.astro";
+import HBar from "../../components/charts/HBar.astro";
+import Shot from "../../components/Shot.astro";
+import { bySlug } from "../../data/projects";
+import { url } from "../../data/url";
+import timeDistance from "../../assets/work/greenwave-time-distance.png";
+import attack from "../../assets/work/greenwave-attack.png";
+
+const project = bySlug("greenwave")!;
+const toc = [
+  { id: "problem", label: "The problem" },
+  { id: "design", label: "What I built" },
+  { id: "results", label: "Results" },
+  { id: "security", label: "Security evaluation" },
+  { id: "limits", label: "What didn't work" },
+  { id: "v1", label: "From hackathon to v2" },
+];
+---
+
+<CaseStudy project={project} toc={toc}>
+  <section id="problem">
+    <h2>The problem</h2>
+    <p class="lead">
+      In most Indian cities a green corridor still means traffic police switching every signal on the route by hand. It
+      needs advance notice and a lot of officers, so it happens for organ transport. It doesn't happen for the ordinary
+      108 ambulance waiting at a red light.
+    </p>
+    <p>Automating it raises two questions, and the systems that exist answer only one each:</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Question</th><th>What exists</th><th>The gap</th></tr></thead>
+        <tbody>
+          <tr><td><strong>When</strong> should a signal turn green?</td><td>Switch when the ambulance is within a fixed radius, about 250 m.</td><td>With 30 cars queued, 250 m is too late: the ambulance arrives before the queue has cleared.</td></tr>
+          <tr><td>Should the signal <strong>trust</strong> the request?</td><td>Optical pre-emption emitters.</td><td>They have been spoofed with cheap hardware (IR LEDs, Flipper Zero, Arduino). A green-on-request system with weak authentication is a public-safety risk.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="design">
+    <h2>What I built</h2>
+    <p>
+      A signal switches when the ambulance's ETA falls below the time it needs to show green <em>and</em> clear the
+      queue in front of it, plus a margin. Every request is signed and tied to a live 108 dispatch.
+    </p>
+    <Pipeline
+      steps={[
+        { title: "Ambulance on-board unit", detail: "GPS fix, speed, heading, junction, one-time nonce", kind: "actor" },
+        {
+          title: "Junction controller",
+          kind: "guard",
+          items: [
+            "verify: key, revocation, Ed25519 signature, replay, freshness",
+            "open dispatch, on its route, right approach, physically possible motion",
+            "decide: ETA ≤ time-to-green + queue flush + margin",
+            "recover: give the side street its green back",
+          ],
+        },
+        { title: "Audit log", detail: "hash-chained, tamper-evident", kind: "sink" },
+      ]}
+      edges={["signed, 1/s", "every decision"]}
+    />
+    <ul>
+      <li><strong>A real corridor.</strong> Lal Kuan → GT Road → District MMG Hospital, Ghaziabad, 4.2 km. The route comes from OSRM and the five signalised junctions from OpenStreetMap.</li>
+      <li><strong>A traffic model.</strong> A one-second queue simulation: Poisson arrivals in passenger-car units, saturation-flow discharge, platoons between junctions, Webster-timed signal plans, and amber, all-red and minimum greens that are never violated.</li>
+      <li><strong>Four strategies on identical traffic:</strong> today (no pre-emption), a 250 m geofence, GreenWave, and a police-run corridor that holds every signal from dispatch.</li>
+      <li><strong>A dashboard</strong> (Leaflet, Chart.js, no build step) that replays the runs with live signal states, queues and the event log.</li>
+    </ul>
+    <figure>
+      <img src={url("media/greenwave-demo.gif")} alt="GreenWave dashboard replaying an ambulance trip on GT Road: junctions turn green ahead of the ambulance and the event log shows each decision" width="1000" height="481" loading="lazy" decoding="async" style="border-radius:12px;border:1px solid var(--line-2)" />
+      <figcaption class="muted" style="font-size:var(--step--2);margin-top:.6rem">Heavy traffic: junctions switch, or hold, green just early enough to clear the queue ahead, then hand the side street its green back.</figcaption>
+    </figure>
+  </section>
+
+  <section id="results">
+    <h2>Results</h2>
+    <p>
+      300 paired runs per cell: every strategy sees exactly the same traffic within a run. <em>Delay at signals</em> is
+      the trip time minus the empty-road time (337 s). <em>Delay added to others</em> is the extra queueing of every
+      other vehicle during the trip and five minutes after.
+    </p>
+    <Tradeoff />
+    <HBar
+      title="Ambulance delay at signals, heavy traffic"
+      sub="Mean of 300 paired runs; 95% confidence intervals in results/RESULTS.md"
+      max={65}
+      tableHead={["Strategy", "Delay at signals"]}
+      rows={[
+        { label: "Today", value: 62.5, display: "62.5 s" },
+        { label: "250 m geofence", value: 16.5, display: "16.5 s" },
+        { label: "GreenWave", value: 12.6, display: "12.6 s", emphasis: true },
+        { label: "Police-run corridor", value: 1.3, display: "1.3 s" },
+      ]}
+    />
+    <ul>
+      <li><strong>−80% delay at signals</strong> in heavy traffic (62.5 → 12.6 s), and −93% at peak (42.0 → 3.1 s).</li>
+      <li><strong>6.5× less disruption than a 250 m geofence</strong> (+0.94 vs +6.11 vehicle-hours), while still getting the ambulance through faster. At peak GreenWave even <em>reduces</em> everyone else's delay (−0.38 veh·h), because GT Road traffic travelling with the ambulance gets the green too.</li>
+      <li>The police-run corridor is fastest, but costs about 14 vehicle-hours of other people's time per trip. GreenWave comes within ~11 s of it at 7% of that cost.</li>
+    </ul>
+    <Shot src={timeDistance} alt="Time-distance diagram: today's run stalls at junctions J2 and J4, GreenWave's line stays almost straight" label="time–distance diagram" />
+  </section>
+
+  <section id="security">
+    <h2>Security evaluation</h2>
+    <p>
+      A real ambulance drives the corridor while an attacker tries ten forgery, replay and cloning techniques (600
+      attempts each) plus a flood, across 20 runs. With 5 m GPS
+      noise and up to 0.9 s of network delay, <strong>8,381 of 8,381 legitimate requests were accepted</strong>.
+      Verification takes about 0.1 ms per request (median 105 µs, p99 138 µs).
+    </p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Attack</th><th class="num">Accepted</th><th>Rejected because</th></tr></thead>
+        <tbody>
+          <tr><td>Forged signature (attacker's own key)</td><td class="num">0 / 600</td><td>bad signature</td></tr>
+          <tr><td>Unknown, home-made device</td><td class="num">0 / 600</td><td>unknown vehicle</td></tr>
+          <tr><td>Replay 1–2.5 s later</td><td class="num">0 / 600</td><td>replayed nonce</td></tr>
+          <tr><td>Replay 10 minutes later</td><td class="num">0 / 600</td><td>stale timestamp</td></tr>
+          <tr><td>Captured request, junction changed</td><td class="num">0 / 600</td><td>bad signature</td></tr>
+          <tr><td>Revoked (lost or stolen) unit</td><td class="num">0 / 600</td><td>revoked key</td></tr>
+          <tr><td>Cloned key, no open 108 case</td><td class="num">0 / 600</td><td>no active dispatch</td></tr>
+          <tr><td>Junction not on the route</td><td class="num">0 / 600</td><td>impossible motion, off route</td></tr>
+          <tr><td>Cloned key 3 km away</td><td class="num">0 / 600</td><td>impossible motion, out of range</td></tr>
+          <tr><td>Request from the cross street</td><td class="num">0 / 600</td><td>impossible motion, wrong heading</td></tr>
+          <tr><td>Flooding: 50 requests/s</td><td class="num">60 / 1000</td><td>rate limit (capped at 3/s, as designed)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <Shot src={attack} alt="The dashboard during an attack: forged and replayed requests rejected in the event log while the ambulance trip is unchanged" label="under attack" />
+  </section>
+
+  <section id="limits">
+    <h2>What didn't work</h2>
+    <Callout kind="limit" title="A big fixed radius does about as well">
+      In this model a 600–800 m geofence performs on par with GreenWave. The real finding is "trigger early enough to
+      flush the queue", and the 250 m in use is too short. GreenWave gets there without tuning a radius per junction and
+      time of day, but I don't claim more than that.
+    </Callout>
+    <Callout kind="limit" title="It's a model, not field data">
+      Demand levels, the 1,800 PCU/h/lane saturation flow and how far queued traffic makes way for an ambulance are
+      assumptions. Results hold in direction across the sensitivity runs (make-way fraction 0.2–0.8, queue-estimate
+      error 0–100%), and the extension window was tuned on separate seeds from the reported ones.
+    </Callout>
+    <Callout kind="limit" title="A clone right beside the ambulance is accepted">
+      A cloned on-board unit at the ambulance's own position passes every check (200/200). It's harmless in effect,
+      because the real ambulance is there, and it's listed as residual risk R1 with mitigations: a secure element and
+      per-shift key rotation.
+    </Callout>
+  </section>
+
+  <section id="v1">
+    <h2>From hackathon to v2</h2>
+    <p>
+      GreenWave started as a two-day hackathon prototype by a team of four (Shreya on UI/UX, Aastik on the AI logic,
+      Harshit on testing, me on admin and signal setup): a static dashboard with sample numbers. v2 rebuilt it around one
+      real problem.
+    </p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th></th><th>v1 · hackathon</th><th>v2 · GreenWave</th></tr></thead>
+        <tbody>
+          <tr><td>Numbers on screen</td><td>hard-coded</td><td>computed, 300 paired runs</td></tr>
+          <tr><td>Map data</td><td>placeholder markers</td><td>real route and signals from OpenStreetMap</td></tr>
+          <tr><td>Signal logic</td><td>none</td><td>Webster plans, safe pre-emption, recovery</td></tr>
+          <tr><td>Security</td><td>admin form, no backend</td><td>Ed25519 requests, dispatch binding, audit log, 11-attack evaluation</td></tr>
+          <tr><td>Tests / CI</td><td>none</td><td>17 tests, ruff, mypy, CI on Linux and Windows</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</CaseStudy>

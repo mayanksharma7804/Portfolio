@@ -184,9 +184,9 @@ const linkIcon = { github: "github", live: "play", package: "package", docs: "do
   .prose ul, .prose ol { padding-left: 1.2rem; }
   .prose li + li { margin-top: 0.4rem; }
   .prose li::marker { color: var(--muted); }
-  .prose code { padding: 0.1em 0.35em; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 0.85em; }
-  .prose pre { margin: var(--space-m) 0; padding: var(--space-s) var(--space-m); border-radius: var(--radius-m); background: var(--surface); border: 1px solid var(--line); overflow-x: auto; font-size: 0.82rem; line-height: 1.6; }
-  .prose pre code { padding: 0; border: 0; background: none; }
+  .prose :where(code) { padding: 0.1em 0.35em; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text); font-size: 0.85em; }
+  .prose :where(pre) { margin: var(--space-m) 0; padding: var(--space-s) var(--space-m); border-radius: var(--radius-m); background: var(--surface); border: 1px solid var(--line); overflow-x: auto; font-size: 0.82rem; line-height: 1.6; }
+  .prose :where(pre) code { padding: 0; border: 0; background: none; }
   .prose .lead { font-size: var(--step-1); color: var(--text); line-height: 1.6; }
   .prose figure, .prose .viz, .prose .block { margin-block: var(--space-l); }
   .prose .block { padding: var(--space-m); border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); }
