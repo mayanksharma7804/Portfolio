@@ -73,8 +73,8 @@ export const projects: Project[] = [
     status: "Live dashboard",
     stack: ["Python", "Ed25519", "Queue simulation", "OpenStreetMap", "OSRM", "Leaflet", "Chart.js", "GitHub Pages"],
     links: [
-      { label: "Live dashboard", href: "https://mayanksharma7804.github.io/Smart-Traffic/web/", kind: "live" },
-      { label: "Source", href: "https://github.com/mayanksharma7804/Smart-Traffic", kind: "github" },
+      { label: "Live dashboard", href: "https://mayanksharma7804.github.io/GreenWave/web/", kind: "live" },
+      { label: "Source", href: "https://github.com/mayanksharma7804/GreenWave", kind: "github" },
     ],
     facts: [
       { label: "Delay at signals, heavy traffic", value: "−80%" },

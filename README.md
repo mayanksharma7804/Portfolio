@@ -4,7 +4,7 @@
 
 Security engineer in the making. Four projects, each with an attack suite or benchmark attached:
 [AgentGate](https://github.com/mayanksharma7804/Agent-Gate) ·
-[GreenWave](https://github.com/mayanksharma7804/Smart-Traffic) ·
+[GreenWave](https://github.com/mayanksharma7804/GreenWave) ·
 [EZBI](https://github.com/mayanksharma7804/EZBI) ·
 [FedGuard](https://github.com/mayanksharma7804/FedGuard01)
 

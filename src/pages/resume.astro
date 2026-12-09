@@ -36,7 +36,7 @@ const site = new URL(url(""), Astro.site).toString().replace(/\/$/, "");
 
     <h2>Projects</h2>
     <div class="cv__item">
-      <div class="cv__row"><span><b>AgentGate</b> – Runtime Security Gateway for AI Agents | <i>Python, Splunk, Sigma, Wazuh</i> | <a href="https://github.com/mayanksharma7804/Agent-Gate">GitHub</a> | <a href="https://pypi.org/project/agentgate-mcp/">PyPI</a></span><span>2026</span></div>
+      <div class="cv__row"><span><b>AgentGate</b> – Runtime Security Gateway for AI Agents | <i>Python, Splunk, Sigma, Wazuh</i> <a class="lnk" href="https://github.com/mayanksharma7804/Agent-Gate"><Icon name="github" size={11} />GitHub</a><a class="lnk lnk--live" href="https://pypi.org/project/agentgate-mcp/"><Icon name="package" size={11} />PyPI package</a></span><span>2026</span></div>
       <ul>
         <li>Built a fail-closed proxy between AI agents and MCP tool servers with 7 detectors: tool poisoning, rug pulls, SSRF, secrets, cross-server taint tracking.</li>
         <li>Created a 172-case benchmark from 42 real MCP servers: 77% recall, 5% false positives, 0.26 ms p95 latency; caught 23 of 31 tool-poisoning attacks versus 6 for Cisco's MCP Scanner.</li>
@@ -44,21 +44,21 @@ const site = new URL(url(""), Astro.site).toString().replace(/\/$/, "");
       </ul>
     </div>
     <div class="cv__item">
-      <div class="cv__row"><span><b>EZBI</b> – Disposable Browser Isolation | <i>Python, FastAPI, Docker, gVisor, JavaScript</i> | <a href="https://github.com/mayanksharma7804/EZBI">GitHub</a></span><span>2026</span></div>
+      <div class="cv__row"><span><b>EZBI</b> – Disposable Browser Isolation | <i>Python, FastAPI, Docker, gVisor, JavaScript</i> <a class="lnk" href="https://github.com/mayanksharma7804/EZBI"><Icon name="github" size={11} />GitHub</a></span><span>2026</span></div>
       <ul>
         <li>Built a Chrome extension and FastAPI gateway that open untrusted links in throwaway, hardened Chromium containers (gVisor, seccomp, AppArmor, per-session networks, SSRF-safe egress proxy).</li>
         <li>Wrote a 30-attack escape and abuse suite run in CI: blocks 23 of 23 container attacks on gVisor versus 5 of 20 with the previous configuration, plus 7 of 7 API attacks.</li>
       </ul>
     </div>
     <div class="cv__item">
-      <div class="cv__row"><span><b>GreenWave</b> – Secure Ambulance Green Corridors | <i>Python, Ed25519, OpenStreetMap</i> | <a href="https://mayanksharma7804.github.io/Smart-Traffic/web/">Live demo</a></span><span>2025 – 2026</span></div>
+      <div class="cv__row"><span><b>GreenWave</b> – Secure Ambulance Green Corridors | <i>Python, Ed25519, OpenStreetMap</i> <a class="lnk" href="https://github.com/mayanksharma7804/GreenWave"><Icon name="github" size={11} />GitHub</a><a class="lnk lnk--live" href="https://mayanksharma7804.github.io/GreenWave/web/"><Icon name="play" size={11} />Live demo</a></span><span>2025 – 2026</span></div>
       <ul>
         <li>Simulated a real 4.2 km Ghaziabad corridor from OpenStreetMap: a queue-aware signal trigger cut ambulance delay at signals by 80% in heavy traffic with 6.5x less disruption than a fixed 250 m geofence (300 paired runs).</li>
         <li>Secured requests with Ed25519 signatures, replay and freshness checks and a hash-chained audit log: 0 of 6,000 forged or replayed requests accepted.</li>
       </ul>
     </div>
     <div class="cv__item">
-      <div class="cv__row"><span><b>FedGuard</b> – Federated Intrusion Detection with Privacy (team of 5) | <i>PyTorch, Opacus, Flower</i> | <a href="https://github.com/mayanksharma7804/FedGuard01">GitHub</a></span><span>2026</span></div>
+      <div class="cv__row"><span><b>FedGuard</b> – Federated Intrusion Detection with Privacy (team of 5) | <i>PyTorch, Opacus, Flower</i> <a class="lnk" href="https://github.com/mayanksharma7804/FedGuard01"><Icon name="github" size={11} />GitHub</a></span><span>2026</span></div>
       <ul>
         <li>Designed a noise-aware aggregation rule for federated learning with differential privacy; predicted privacy noise within 1% of measured and sidelined 0.4% of honest clients versus 40% for AutoGM at equal accuracy (207 reproducible runs).</li>
       </ul>
@@ -124,6 +124,9 @@ const site = new URL(url(""), Astro.site).toString().replace(/\/$/, "");
   .cv ul { margin: 1.2pt 0 0 11pt; padding: 0; }
   .cv li { margin-top: 0.8pt; }
   .cv p + p { margin-top: 1pt; }
+  .lnk { display: inline-flex; align-items: center; gap: 2.2pt; margin-left: 3pt; padding: 0 4.5pt; border: 0.75pt solid #222; border-radius: 7pt; font-size: 7.6pt; font-weight: 500; line-height: 1.45; vertical-align: -0.3pt; }
+  .cv a.lnk--live { color: #fff; background: #0b57d0; border-color: #0b57d0; font-weight: 600; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .lnk :global(svg) { width: 7.6pt; height: 7.6pt; }
   .cv__summary { text-align: justify; }
   .cv__muted { font-size: 8.6pt; color: #333; }
   @media (max-width: 640px) {
