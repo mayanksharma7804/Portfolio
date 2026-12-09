@@ -8,7 +8,7 @@ export const person = {
   location: "Delhi NCR, India",
   status: "Open to 2027 full-time roles",
   roles: ["Security Engineer", "Detection / SOC Engineer", "Cloud Security", "Backend (Python)"],
-  email: "mayanksh784@gmail.com",
+  email: "mayankews.chanakya1@gmail.com",
   github: "https://github.com/mayanksharma7804",
   githubHandle: "mayanksharma7804",
   linkedin: "https://linkedin.com/in/mayank-sharma-b0696131a",
@@ -137,19 +137,21 @@ export const timeline: TimelineItem[] = [
     when: "Jun 2025",
     title: "Cybersecurity Intern",
     org: "NullClass",
+    body: "Training internship in network security and vulnerability scanning.",
     kind: "work",
   },
   {
     when: "Dec 2024 – now",
     title: "Youth Officer",
     org: "Pawzz Foundation",
-    body: "Lead fundraising and a volunteer team.",
+    body: "Help run fundraising, conducted 2 workshops, and handle the team's tech: forms, tools and troubleshooting.",
     kind: "volunteer",
   },
   {
     when: "Aug 2023 – May 2027",
     title: "B.Tech, Computer Science & Engineering",
     org: "Ajay Kumar Garg Engineering College (AKGEC), Ghaziabad",
+    body: "CGPA 7.8 / 10",
     kind: "education",
   },
 ];
@@ -164,16 +166,16 @@ export interface Credential {
 export const credentials: Credential[] = [
   { title: "Cyber Security and Applied Ethical Hacking", org: "Infosys Springboard", when: "Apr 2025" },
   { title: "Ethical Hacking and Penetration Testing (Kali Linux)", org: "Infosys Springboard", when: "Apr 2025" },
-  { title: "Introduction to Cyber Security", org: "Infosys Springboard", when: "2025" },
+  { title: "Introduction to Cyber Security", org: "Infosys Springboard", when: "Apr 2025" },
   { title: "Introduction to Cybersecurity", org: "Cisco Networking Academy", when: "Apr 2025" },
   {
-    title: "Cybersecurity job simulation",
+    title: "Governance Analyst job simulation",
     org: "Goldman Sachs (Forage)",
     when: "Feb 2025",
     note: "Cracked a password dump with Hashcat to show an outdated hashing algorithm; wrote a governance memo on stronger hashing and password policy.",
   },
   {
-    title: "Cloud Computing job simulation",
+    title: "Associate Cloud Computing Engineer job simulation",
     org: "Verizon (Forage)",
     when: "Feb 2025",
     note: "Tested a VPN product against cloud-native traits (redundancy, resiliency, least privilege) with Python.",
@@ -184,6 +186,7 @@ export const credentials: Credential[] = [
     when: "Mar 2025",
     note: "Feature proposal, C++ class design and a data-structure fix in a game codebase.",
   },
+  { title: "The Complete 2024 Web Development Bootcamp", org: "Udemy", when: "Nov 2024" },
 ];
 
 export const achievements = [
@@ -208,7 +211,7 @@ export const skills: SkillGroup[] = [
       { name: "SSRF & egress control, DNS-rebinding defence", usedIn: ["ezbi"] },
       { name: "Signed protocols (Ed25519, replay & freshness checks)", usedIn: ["greenwave"] },
       { name: "Differential privacy, Byzantine-robust aggregation", usedIn: ["fedguard"] },
-      { name: "Kali Linux, Nmap, Wireshark" },
+      { name: "Kali Linux, Nmap, Wireshark, Burp Suite, Hashcat" },
     ],
   },
   {
@@ -219,7 +222,8 @@ export const skills: SkillGroup[] = [
       { name: "Docker, Linux, Bash", usedIn: ["ezbi", "agentgate"] },
       { name: "CI/CD with GitHub Actions, PyPI trusted publishing", usedIn: ["agentgate", "ezbi"] },
       { name: "SQLite, JSON-RPC, WebSockets, VNC/RFB", usedIn: ["agentgate", "ezbi"] },
-      { name: "C" },
+      { name: "Kotlin, Jetpack Compose, Firebase (Android)" },
+      { name: "C, C++" },
     ],
   },
   {
