@@ -18,7 +18,7 @@ Security engineer in the making. Four projects, each with an attack suite or ben
   with a colour-vision-deficiency palette validator against both chart surfaces.
 - **Command menu** (`Ctrl/⌘ + K` or `/`), the "policy gate" hero animation (canvas, paused off-screen, static under
   reduced motion), native cross-document view transitions, a CSS scroll-driven reading-progress bar.
-- **One-page résumé** at `/resume/`, built from the same data and laid out for A4 printing.
+- **One-page resume** at `/resume/`, built from the same data and laid out for A4 printing.
 - Images optimised to AVIF/WebP at build time; no trackers, no cookies.
 
 ## Edit

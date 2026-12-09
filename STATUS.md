@@ -12,7 +12,7 @@ Run: `npm install` → `npm run dev` (http://localhost:4321/Portfolio/) → `npm
 - **Case studies** (`src/pages/work/agentgate.astro`, `greenwave.astro`, `ezbi.astro`, `fedguard.astro`) on
   `src/layouts/CaseStudy.astro`: facts header, sticky TOC, progress bar, prev/next, `case/Pipeline.astro`
   diagrams, `case/Callout.astro` "what didn't work", charts with tooltips and data tables.
-- **Résumé** (`src/pages/resume.astro`): one A4 page when printed (verified by printing to PDF).
+- **Resume** (`src/pages/resume.astro`): one A4 page when printed (verified by printing to PDF).
 - **404** (`src/pages/404.astro`), **OG image** (`public/og.png`, 1200×630), favicon, robots.txt, sitemap.
 - **Global UI**: command menu (Ctrl/⌘+K or /), light/dark toggle, view transitions, reveal on scroll, copy email.
 - **Deploy**: `.github/workflows/deploy.yml` (GitHub Pages; `BASE_PATH=/Portfolio`).
@@ -32,5 +32,5 @@ Run: `npm install` → `npm run dev` (http://localhost:4321/Portfolio/) → `npm
 
 ## Ideas for later
 - Add the 5th project (government-exam notification watcher) as a new entry in `projects.ts` plus
-  `src/pages/work/<slug>.astro`; the cards, proof band, command menu and résumé pick it up automatically.
+  `src/pages/work/<slug>.astro`; the cards, proof band, command menu and resume pick it up automatically.
 - Lighthouse run on the deployed site.

@@ -1,5 +1,5 @@
 ---
-// Public résumé: same single-column, ATS-friendly layout as the PDF Mayank sends to recruiters,
+// Public resume: same single-column, ATS-friendly layout as the PDF Mayank sends to recruiters,
 // without the phone number (and without client work covered by an NDA).
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
@@ -9,7 +9,7 @@ import { url } from "../data/url";
 const site = new URL(url(""), Astro.site).toString().replace(/\/$/, "");
 ---
 
-<Base title="Résumé" description={`${person.name}: one-page résumé.`}>
+<Base title="Resume" description={`${person.name}: one-page resume.`}>
   <div class="container toolbar">
     <a class="btn btn--ghost" href={url("")}><Icon name="arrow-left" /> Back to site</a>
     <button class="btn btn--primary" type="button" onclick="window.print()"><Icon name="print" /> Print / Save as PDF</button>

@@ -12,7 +12,7 @@ const items: Item[] = [
   ...nav.map((n) => ({ id: `s-${n.href.slice(1)}`, group: "Jump to", label: n.label, href: url(`/${n.href}`), icon: "arrow" })),
   { id: "a-copy", group: "Actions", label: "Copy email address", hint: person.email, action: "copy-email", icon: "copy" },
   { id: "a-theme", group: "Actions", label: "Toggle light / dark", action: "theme", icon: "moon" },
-  { id: "a-resume", group: "Actions", label: "Open résumé (print to PDF)", href: url("resume/"), icon: "print" },
+  { id: "a-resume", group: "Actions", label: "Open resume (print to PDF)", href: url("resume/"), icon: "print" },
   { id: "l-github", group: "Elsewhere", label: "GitHub", hint: `@${person.githubHandle}`, href: person.github, icon: "github", external: true },
   { id: "l-linkedin", group: "Elsewhere", label: "LinkedIn", href: person.linkedin, icon: "linkedin", external: true },
   { id: "l-mail", group: "Elsewhere", label: "Write an email", hint: person.email, href: `mailto:${person.email}`, icon: "mail" },
