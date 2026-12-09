@@ -5,7 +5,7 @@ export const person = {
   short: "Mayank",
   role: "Security engineer in the making",
   headline: "I build defences, then I try to break them.",
-  location: "Ghaziabad · Delhi NCR, India",
+  location: "Delhi NCR, India",
   status: "Open to 2027 full-time roles",
   roles: ["Security Engineer", "Detection / SOC Engineer", "Cloud Security", "Backend (Python)"],
   email: "mayanksh784@gmail.com",
@@ -134,34 +134,63 @@ export const timeline: TimelineItem[] = [
     kind: "project",
   },
   {
-    when: "2025",
-    title: "Cyber Security Intern",
+    when: "Jun 2025",
+    title: "Cybersecurity Intern",
     org: "NullClass",
-    body: "Network reconnaissance, service enumeration and web-content discovery labs.",
     kind: "work",
   },
   {
-    when: "Ongoing",
+    when: "Dec 2024 – now",
     title: "Youth Officer",
     org: "Pawzz Foundation",
     body: "Lead fundraising and a volunteer team.",
     kind: "volunteer",
   },
   {
-    when: "2023 – 27",
+    when: "Aug 2023 – May 2027",
     title: "B.Tech, Computer Science & Engineering",
-    org: "AKGEC, Ghaziabad",
+    org: "Ajay Kumar Garg Engineering College (AKGEC), Ghaziabad",
     kind: "education",
   },
 ];
 
-export const credentials = [
-  { title: "Cyber Security and Applied Ethical Hacking", org: "Infosys Springboard" },
-  { title: "Ethical Hacking and Penetration Testing (Kali Linux)", org: "Infosys Springboard" },
-  { title: "Introduction to Cyber Security", org: "Infosys Springboard" },
-  { title: "Introduction to Cybersecurity", org: "Cisco Networking Academy" },
-  { title: "Cloud Computing Engineer job simulation", org: "Verizon" },
-  { title: "Software Engineering job simulation", org: "Electronic Arts" },
+export interface Credential {
+  title: string;
+  org: string;
+  when: string;
+  note?: string;
+}
+
+export const credentials: Credential[] = [
+  { title: "Cyber Security and Applied Ethical Hacking", org: "Infosys Springboard", when: "Apr 2025" },
+  { title: "Ethical Hacking and Penetration Testing (Kali Linux)", org: "Infosys Springboard", when: "Apr 2025" },
+  { title: "Introduction to Cyber Security", org: "Infosys Springboard", when: "2025" },
+  { title: "Introduction to Cybersecurity", org: "Cisco Networking Academy", when: "Apr 2025" },
+  {
+    title: "Cybersecurity job simulation",
+    org: "Goldman Sachs (Forage)",
+    when: "Feb 2025",
+    note: "Cracked a password dump with Hashcat to show an outdated hashing algorithm; wrote a governance memo on stronger hashing and password policy.",
+  },
+  {
+    title: "Cloud Computing job simulation",
+    org: "Verizon (Forage)",
+    when: "Feb 2025",
+    note: "Tested a VPN product against cloud-native traits (redundancy, resiliency, least privilege) with Python.",
+  },
+  {
+    title: "Software Engineering job simulation",
+    org: "Electronic Arts (Forage)",
+    when: "Mar 2025",
+    note: "Feature proposal, C++ class design and a data-structure fix in a game codebase.",
+  },
+];
+
+export const achievements = [
+  {
+    title: "Recommended twice by the Services Selection Board",
+    body: "1 AFSB Dehradun (Indian Air Force, Flying Branch) and 12 SSB Bangalore (Indian Navy, Pilot): five-day assessments of reasoning, psychology, group tasks and leadership with low recommendation rates.",
+  },
 ];
 
 export interface SkillGroup {

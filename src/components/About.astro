@@ -1,6 +1,6 @@
 ---
 import SectionHead from "./SectionHead.astro";
-import { person, timeline, credentials, skills } from "../data/site";
+import { timeline, credentials, skills, achievements } from "../data/site";
 import { bySlug } from "../data/projects";
 import { url } from "../data/url";
 ---
@@ -52,10 +52,31 @@ import { url } from "../data/url";
             }
           </ol>
         </div>
-        <div class="card" data-reveal style="--reveal-i:2">
-          <p class="eyebrow">Certifications &amp; simulations</p>
+        <div class="card card--award" data-reveal style="--reveal-i:2">
+          <p class="eyebrow">Achievement</p>
+          {
+            achievements.map((a) => (
+              <div class="award">
+                <p class="award__title">{a.title}</p>
+                <p class="award__body">{a.body}</p>
+              </div>
+            ))
+          }
+        </div>
+        <div class="card" data-reveal style="--reveal-i:3">
+          <p class="eyebrow">Certifications &amp; job simulations</p>
           <ul class="creds" role="list">
-            {credentials.map((c) => <li><span>{c.title}</span><span class="muted mono">{c.org}</span></li>)}
+            {
+              credentials.map((c) => (
+                <li>
+                  <div class="creds__main">
+                    <span>{c.title}</span>
+                    <span class="muted mono">{c.org} · {c.when}</span>
+                  </div>
+                  {c.note && <p class="creds__note">{c.note}</p>}
+                </li>
+              ))
+            }
           </ul>
         </div>
       </div>
@@ -104,7 +125,12 @@ import { url } from "../data/url";
   .tl__body { color: var(--muted); font-size: var(--step--1); margin-top: 0.25rem; }
 
   .creds { display: grid; gap: 0.55rem; font-size: var(--step--1); }
-  .creds li { display: flex; justify-content: space-between; gap: 1rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--line); }
+  .creds li { padding-bottom: 0.55rem; border-bottom: 1px solid var(--line); }
+  .creds__main { display: flex; justify-content: space-between; gap: 1rem; }
+  .creds__note { margin-top: 0.25rem; color: var(--muted); font-size: var(--step--2); line-height: 1.5; }
+  .card--award { border-color: color-mix(in oklab, var(--accent) 35%, var(--line)); background: linear-gradient(135deg, var(--accent-wash), transparent 60%), var(--surface); }
+  .award__title { font-weight: 600; font-size: var(--step-0); line-height: 1.35; }
+  .award__body { margin-top: 0.35rem; color: var(--text-2); font-size: var(--step--1); }
   .creds li:last-child { border-bottom: 0; padding-bottom: 0; }
   .creds .mono { font-size: var(--step--2); text-align: right; white-space: nowrap; }
 
@@ -122,7 +148,7 @@ import { url } from "../data/url";
   }
   @media (max-width: 480px) {
     .tl__item { grid-template-columns: 1fr; gap: 0.2rem; }
-    .creds li { flex-direction: column; gap: 0.1rem; }
+    .creds__main { flex-direction: column; gap: 0.1rem; }
     .creds .mono { text-align: left; white-space: normal; }
   }
 </style>
