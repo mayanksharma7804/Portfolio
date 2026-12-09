@@ -13,12 +13,12 @@ export const person = {
   githubHandle: "mayanksharma7804",
   linkedin: "https://linkedin.com/in/mayank-sharma-b0696131a",
   education: {
-    degree: "B.Tech, Computer Science & Engineering",
+    degree: "B.Tech, Computer Science",
     school: "Ajay Kumar Garg Engineering College (AKGEC), Ghaziabad",
     when: "Final year · graduating 2027",
   },
   intro:
-    "Final-year CSE student at AKGEC. I work where security meets software: AI-agent security, browser isolation, detection engineering and privacy-preserving machine learning. Every project ships with an attack suite and the numbers that didn't go my way.",
+    "Final-year Computer Science student at AKGEC. I work where security meets software: AI-agent security, browser isolation, detection engineering and privacy-preserving machine learning. Every project ships with an attack suite and the numbers that didn't go my way.",
 };
 
 export const nav = [
@@ -149,7 +149,7 @@ export const timeline: TimelineItem[] = [
   },
   {
     when: "Aug 2023 – May 2027",
-    title: "B.Tech, Computer Science & Engineering",
+    title: "B.Tech, Computer Science",
     org: "Ajay Kumar Garg Engineering College (AKGEC), Ghaziabad",
     body: "CGPA 7.8 / 10",
     kind: "education",
