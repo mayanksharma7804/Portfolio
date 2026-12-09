@@ -20,10 +20,11 @@ const site = new URL(url(""), Astro.site).toString().replace(/\/$/, "");
       <h1>MAYANK SHARMA</h1>
       <p class="cv__title">Security Engineer | Detection Engineering | Backend Developer (Python)</p>
       <p class="cv__contact">
-        {person.location} | <a href={`mailto:${person.email}`}>{person.email}</a> |
-        <a href={person.linkedin}>{person.linkedin.replace("https://", "")}</a> |
-        <a href={person.github}>{person.github.replace("https://", "")}</a> |
-        <a href={site}>{site.replace("https://", "")}</a>
+        <span><Icon name="pin" />{person.location}</span>
+        <a href={`mailto:${person.email}`}><Icon name="mail" />{person.email}</a>
+        <a href={person.linkedin}><Icon name="linkedin" />LinkedIn</a>
+        <a href={person.github}><Icon name="github" />GitHub</a>
+        <a href={`${site}/`}><Icon name="globe" />Portfolio</a>
       </p>
     </header>
 
@@ -112,7 +113,9 @@ const site = new URL(url(""), Astro.site).toString().replace(/\/$/, "");
   .cv__head { text-align: center; }
   .cv h1 { font-size: 20pt; font-weight: 700; letter-spacing: 0; line-height: 1.1; }
   .cv__title { font-size: 10pt; font-weight: 500; margin-top: 1pt; }
-  .cv__contact { font-size: 8.6pt; margin-top: 2.5pt; color: #222; }
+  .cv__contact { font-size: 8.8pt; margin: 3pt 0 4pt; color: #222; display: flex; justify-content: center; flex-wrap: wrap; gap: 2pt 11pt; }
+  .cv__contact > * { display: inline-flex; align-items: center; gap: 3pt; white-space: nowrap; }
+  .cv__contact :global(svg) { width: 9.5pt; height: 9.5pt; flex: none; }
   .cv h2 {
     font-size: 9.8pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0; line-height: 1.3;
     border-bottom: 1pt solid #111; padding-bottom: 1pt; margin: 6pt 0 2.5pt;
