@@ -13,7 +13,7 @@ const href = (hash: string) => (isHome ? hash : url(`/${hash}`));
       <span class="brand__mark" aria-hidden="true">
         <svg viewBox="0 0 32 32" width="28" height="28">
           <rect width="32" height="32" rx="8" fill="var(--signal)"></rect>
-          <path d="M9 22V10l7 8 7-8v12" fill="none" stroke="#0a0b0d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M9 22V10l7 8 7-8v12" fill="none" stroke="var(--ink-on-signal)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
         </svg>
       </span>
       <span class="brand__name">{person.name}</span>
@@ -62,8 +62,7 @@ const href = (hash: string) => (isHome ? hash : url(`/${hash}`));
   }
   .nav__inner { display: flex; align-items: center; gap: var(--space-m); height: 4rem; }
   .brand { display: inline-flex; align-items: center; gap: 0.65rem; text-decoration: none; font-weight: 600; letter-spacing: -0.01em; }
-  .brand__mark { display: grid; transition: transform var(--dur) var(--ease-out); }
-  .brand:hover .brand__mark { transform: rotate(-8deg) scale(1.05); }
+  .brand__mark { display: grid; }
   .brand__name { font-size: var(--step--1); }
 
   .nav__links { margin-left: auto; }
@@ -75,11 +74,7 @@ const href = (hash: string) => (isHome ? hash : url(`/${hash}`));
     transition: color var(--dur-fast), background var(--dur-fast);
   }
   .nav__links a:hover { color: var(--text); background: var(--surface-2); }
-  .nav__links a[aria-current] { color: var(--text); }
-  .nav__links a[aria-current]::after {
-    content: ""; position: absolute; left: 50%; bottom: 0.15rem;
-    width: 4px; height: 4px; border-radius: 50%; translate: -50% 0; background: var(--accent);
-  }
+  .nav__links a[aria-current] { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.45em; }
 
   .nav__actions { display: flex; align-items: center; gap: 0.5rem; }
   .nav__resume {
@@ -95,7 +90,7 @@ const href = (hash: string) => (isHome ? hash : url(`/${hash}`));
     font-size: var(--step--2); transition: border-color var(--dur-fast), color var(--dur-fast);
   }
   .nav__cmd:hover, .nav__theme:hover { color: var(--text); border-color: var(--text-2); }
-  .nav__cmd kbd { font-size: 0.68rem; }
+  .nav__cmd kbd { font-size: 0.72rem; }
   .nav__cmd-label { display: none; font-size: var(--step--1); }
   .nav__theme { width: 2.25rem; justify-content: center; padding: 0; }
   .nav__theme :global(.i-moon) { display: none; }

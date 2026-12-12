@@ -8,10 +8,10 @@ import { url } from "../data/url";
 <section class="section" id="log" aria-labelledby="log-title">
   <div class="container">
     <SectionHead index="03" label="Field log" id="log-title">
-      Mistakes I caught <em>in my own work.</em>
+      Mistakes I caught in my own work.
       <Fragment slot="intro">
         The bugs worth talking about in an interview are the ones I introduced. Each of these is written up in the
-        project's findings log, with the evidence.
+        project’s findings log, with the evidence.
       </Fragment>
     </SectionHead>
 
@@ -19,19 +19,18 @@ import { url } from "../data/url";
       {
         log.map((e, i) => (
           <li class="entry" data-reveal style={`--reveal-i:${i % 3}`}>
-            <div class="entry__meta mono">
-              <span class="entry__dot" aria-hidden="true" />
+            <div class="entry__meta">
               <a href={url(`work/${e.slug}/`)}>{e.project}</a>
             </div>
             <div class="entry__body">
               <h3 class="entry__title">{e.title}</h3>
               <dl>
                 <div>
-                  <dt class="mono">How I caught it</dt>
+                  <dt>How I caught it</dt>
                   <dd>{e.caught}</dd>
                 </div>
                 <div>
-                  <dt class="mono">What changed</dt>
+                  <dt>What changed</dt>
                   <dd>{e.fix}</dd>
                 </div>
               </dl>
@@ -53,10 +52,9 @@ import { url } from "../data/url";
   .entry__meta { display: flex; align-items: flex-start; gap: 0.6rem; font-size: var(--step--1); padding-top: 0.35rem; }
   .entry__meta a { color: var(--text-2); text-decoration: none; }
   .entry__meta a:hover { color: var(--accent); }
-  .entry__dot { flex: none; width: 9px; height: 9px; margin-top: 0.4rem; border-radius: 2px; background: var(--critical); transform: rotate(45deg); }
   .entry__title { font-size: var(--step-2); font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
   .entry dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-m); margin-top: var(--space-s); }
-  .entry dt { font-size: var(--step--2); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .entry dt { font-size: var(--step--1); font-weight: 600; color: var(--text); }
   .entry dd { margin-top: 0.35rem; color: var(--text-2); font-size: var(--step--1); line-height: 1.6; }
   .entry dl > div:last-child dt { color: var(--accent); }
   .log__note { display: flex; align-items: center; gap: 0.5rem; margin-top: var(--space-m); font-size: var(--step--1); }

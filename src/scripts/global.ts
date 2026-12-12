@@ -131,16 +131,22 @@ function setupNav() {
     .map((a) => document.getElementById(a.dataset.section || ""))
     .filter((s): s is HTMLElement => !!s);
   if (!sections.length || !("IntersectionObserver" in window)) return;
+  const mark = (id: string | null) => links.forEach((a) => a.toggleAttribute("aria-current", a.dataset.section === id));
   const io = new IntersectionObserver(
     (entries) => {
-      for (const e of entries) {
-        if (!e.isIntersecting) continue;
-        links.forEach((a) => a.toggleAttribute("aria-current", a.dataset.section === e.target.id));
-      }
+      for (const e of entries) if (e.isIntersecting) mark(e.target.id);
     },
     { rootMargin: "-45% 0px -50% 0px" },
   );
   sections.forEach((s) => io.observe(s));
+  // back above the first section (the hero), however we got there: nothing is current.
+  // The observer only fires on a change, so a jump to the top would otherwise keep the last mark.
+  const first = sections[0];
+  const clearAboveFirst = () => {
+    if (first.getBoundingClientRect().top > window.innerHeight * 0.5) mark(null);
+  };
+  window.addEventListener("scroll", clearAboveFirst, { passive: true });
+  clearAboveFirst();
 }
 
 setupReveal();

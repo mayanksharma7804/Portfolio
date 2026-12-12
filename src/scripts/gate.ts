@@ -115,7 +115,7 @@ export function mountGate(canvas: HTMLCanvasElement, stats?: { seen: HTMLElement
             shards.push({ x: gateX - 2, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1 });
           }
           if (clock - lastTag > 1.1) {
-            tags.push({ y: p.y, text: `blocked · ${p.label}`, life: 1 });
+            tags.push({ y: p.y, text: `blocked: ${p.label}`, life: 1 });
             lastTag = clock;
           }
           continue;
@@ -219,13 +219,13 @@ export function mountGate(canvas: HTMLCanvasElement, stats?: { seen: HTMLElement
     c.globalAlpha = 1;
 
     // gate caption
-    c.font = `500 10px "Geist Mono Variable", ui-monospace, monospace`;
+    c.font = `500 12px "Geist Variable", ui-sans-serif, system-ui, sans-serif`;
     c.fillStyle = colors.muted;
     c.textBaseline = "top";
-    const cap = "POLICY GATE";
+    const cap = "policy gate";
     const cw = c.measureText(cap).width;
     c.fillStyle = colors.bg;
-    c.fillRect(gateX - cw / 2 - 6, 2, cw + 12, 14);
+    c.fillRect(gateX - cw / 2 - 6, 2, cw + 12, 17);
     c.fillStyle = colors.muted;
     c.fillText(cap, gateX - cw / 2, 4);
   }
@@ -260,7 +260,7 @@ export function mountGate(canvas: HTMLCanvasElement, stats?: { seen: HTMLElement
     // a still, mid-stream frame
     for (let i = 0; i < 240; i++) step(1 / 30);
     tags.length = 0;
-    tags.push({ y: H * 0.42, text: "blocked · ssrf → 169.254.169.254", life: 0.5 });
+    tags.push({ y: H * 0.42, text: "blocked: ssrf → 169.254.169.254", life: 0.5 });
     draw();
     if (stats) {
       stats.seen.textContent = String(seen);

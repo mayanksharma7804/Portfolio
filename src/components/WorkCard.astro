@@ -1,5 +1,4 @@
 ---
-import Icon from "./Icon.astro";
 import type { Project } from "../data/projects";
 import { url } from "../data/url";
 
@@ -9,18 +8,17 @@ interface Props {
   flip?: boolean;
   vizLabel: string;
 }
-const { project: p, index, flip = false, vizLabel } = Astro.props;
-const num = String(index).padStart(2, "0");
+const { project: p, flip = false, vizLabel } = Astro.props;
 ---
 
 <article class:list={["work", { "work--flip": flip }]} data-spotlight data-reveal>
   <div class="work__text">
-    <p class="eyebrow work__kicker"><span class="accent">{num}</span> · {p.kicker}</p>
     <h3 class="work__title">
       <a href={url(`work/${p.slug}/`)} style={`view-transition-name: title-${p.slug}`}>{p.title}</a>
     </h3>
+    <p class="work__kicker">{p.kicker}</p>
     <p class="work__tagline">{p.tagline}</p>
-    <p class="work__problem"><span class="work__problem-label mono">Why it matters</span>{p.problem}</p>
+    <p class="work__problem"><strong class="work__problem-label">Why it matters.</strong> {p.problem}</p>
     <dl class="work__facts">
       {
         p.facts.slice(0, 3).map((f) => (
@@ -33,13 +31,13 @@ const num = String(index).padStart(2, "0");
     </dl>
     <div class="work__foot">
       <ul class="work__badges" role="list">{p.badges.map((b) => <li class="chip">{b}</li>)}</ul>
-      <span class="work__cta" aria-hidden="true">Case study <Icon name="arrow" size={16} /></span>
+      <span class="work__cta" aria-hidden="true">Read the case study</span>
     </div>
   </div>
-  <div class="work__viz">
-    <p class="work__viz-label mono">{vizLabel}</p>
+  <figure class="work__viz">
     <slot />
-  </div>
+    <figcaption class="work__viz-label">{vizLabel}</figcaption>
+  </figure>
 </article>
 
 <style>
@@ -50,27 +48,21 @@ const num = String(index).padStart(2, "0");
     padding: var(--pad); border: 1px solid var(--line); border-radius: var(--radius-xl);
     background: var(--surface);
     box-shadow: var(--shadow);
-    transition: border-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+    transition: border-color var(--dur) var(--ease-out);
   }
-  .work::before {
-    /* spotlight that follows the pointer (set by scripts/global.ts) */
-    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-    background: radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), var(--accent-wash), transparent 60%);
-    opacity: 0; transition: opacity var(--dur);
-  }
-  .work:hover { border-color: var(--line-2); }
-  .work:hover::before { opacity: 1; }
+  .work:hover { border-color: var(--text-2); }
   .work--flip .work__text { order: 2; }
 
   .work__text { display: flex; flex-direction: column; gap: var(--space-s); min-width: 0; }
-  .work__title { font-family: var(--font-serif); font-weight: 400; font-size: var(--step-4); letter-spacing: -0.02em; line-height: 1; }
+  .work__title { font-family: var(--font-serif); font-weight: 400; font-size: var(--step-4); letter-spacing: -0.02em; line-height: 1; min-width: 0; overflow-wrap: break-word; }
+  .work__kicker { margin-top: calc(-1 * var(--space-2xs)); font-size: var(--step--1); color: var(--muted); }
   .work__title a { text-decoration: none; }
   .work__title a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
   .work__title a:focus-visible { outline: none; }
   .work:has(.work__title a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
   .work__tagline { font-size: var(--step-1); line-height: 1.45; }
   .work__problem { color: var(--text-2); font-size: var(--step--1); padding-left: 0.9rem; border-left: 2px solid var(--line-2); }
-  .work__problem-label { display: block; font-size: var(--step--2); color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 0.2rem; }
+  .work__problem-label { color: var(--text); font-weight: 600; }
 
   .work__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-s); margin-top: var(--space-2xs); padding-top: var(--space-s); border-top: 1px solid var(--line); }
   .work__facts dt { font-size: var(--step--2); color: var(--muted); line-height: 1.35; }
@@ -81,18 +73,17 @@ const num = String(index).padStart(2, "0");
   .work__cta {
     margin-left: auto; display: inline-flex; align-items: center; gap: 0.4rem;
     font-size: var(--step--1); font-weight: 500;
-    transition: gap var(--dur-fast) var(--ease-out), color var(--dur-fast);
+    text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 0.3em;
+    transition: color var(--dur-fast), text-decoration-color var(--dur-fast);
   }
-  .work:hover .work__cta { gap: 0.75rem; color: var(--accent); }
+  .work:hover .work__cta { color: var(--accent); text-decoration-color: currentColor; }
 
   .work__viz {
     display: flex; flex-direction: column; justify-content: center; gap: var(--space-s);
-    min-width: 0; padding: clamp(1rem, 0.6rem + 1.5vw, 1.75rem);
-    border-radius: var(--radius-l); background: var(--bg-2); border: 1px solid var(--line);
-    transition: transform var(--dur-slow) var(--ease-out);
+    min-width: 0; margin: 0; padding: clamp(1rem, 0.6rem + 1.5vw, 1.75rem);
+    border-radius: var(--radius-l); background: var(--bg-2);
   }
-  .work:hover .work__viz { transform: translateY(-3px); }
-  .work__viz-label { font-size: var(--step--2); color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .work__viz-label { font-size: var(--step--1); color: var(--muted); }
 
   @media (max-width: 900px) {
     .work { grid-template-columns: 1fr; }

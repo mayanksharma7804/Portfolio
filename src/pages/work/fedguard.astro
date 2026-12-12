@@ -12,7 +12,7 @@ const toc = [
   { id: "idea", label: "The idea" },
   { id: "data", label: "Getting the data right" },
   { id: "results", label: "Results" },
-  { id: "limits", label: "What didn't work" },
+  { id: "limits", label: "What didn’t work" },
   { id: "rigour", label: "How we kept it honest" },
   { id: "team", label: "Team" },
 ];
@@ -27,7 +27,7 @@ const toc = [
     </p>
     <p>
       <strong>Federated learning</strong> lets them train one model by sharing only model updates.
-      <strong>Differential privacy</strong> (DP-SGD) adds calibrated noise to those updates so they don't leak
+      <strong>Differential privacy</strong> (DP-SGD) adds calibrated noise to those updates so they don’t leak
       individual records. And because some participants might be malicious, <strong>robust aggregators</strong> such as
       AutoGM down-weight updates that look far from the rest.
     </p>
@@ -40,7 +40,7 @@ const toc = [
   <section id="idea">
     <h2>The idea</h2>
     <p>
-      Privacy noise isn't arbitrary: its size follows from settings each client already knows. So in FedGuard each
+      Privacy noise isn’t arbitrary: its size follows from settings each client already knows. So in FedGuard each
       client declares <code>(σ, C, B, T, lr)</code> (noise multiplier, clipping norm, batch size, local steps, learning
       rate), and the server predicts how far that noise alone should move the update:
     </p>
@@ -101,7 +101,7 @@ const toc = [
     </div>
     <p>
       AutoGM gave every ε = 1 client zero weight in every round. FedGuard gave every honest client close to its fair
-      share, at the same accuracy. Across non-IID levels and privacy settings, AutoGM sidelined 27–40% of honest
+      share, at the same accuracy. Across non-IID levels and privacy settings, AutoGM sidelined 27 to 40% of honest
       clients; FedGuard at most 10%.
     </p>
     <HBar
@@ -116,23 +116,23 @@ const toc = [
   </section>
 
   <section id="limits">
-    <h2>What didn't work</h2>
+    <h2>What didn’t work</h2>
     <Callout kind="limit" title="Neither robust aggregator stops attackers hidden inside heavy noise">
       <p>
         With one shared ε = 3 and 30% attackers, FedGuard and AutoGM are tied (paired per-seed differences −0.018 to
         +0.011). Both remove Gaussian attackers, but neither keeps sign-flip or label-flip attackers below their share:
-        under noise of length ~13, a sign-flipped update moves only ~1–1.5 further than an honest one. No distance-based
+        under noise of length ~13, a sign-flipped update moves only ~1 to 1.5 further than an honest one. No distance-based
         rule can see that.
       </p>
       <p>
         Under mixed privacy with 30% sign-flip attackers, both robust aggregators fell <em>below</em> plain FedAvg
-        (0.118 and 0.113 vs 0.153), and at 40% attackers every method broke. FedGuard's contribution is fairness to
+        (0.118 and 0.113 vs 0.153), and at 40% attackers every method broke. FedGuard’s contribution is fairness to
         honest private clients, not stronger attack detection inside heavy noise.
       </p>
     </Callout>
     <Callout kind="limit" title="Privacy is expensive at this scale">
-      With 1–19k records per client and a 40k-parameter model, record-level DP roughly halves macro-F1 (0.51 without DP,
-      0.25 at ε = 8) and the rare attack classes aren't learned at all under DP. Binary attack-vs-benign detection
+      With 1k to 19k records per client and a 40k-parameter model, record-level DP roughly halves macro-F1 (0.51 without DP,
+      0.25 at ε = 8) and the rare attack classes aren’t learned at all under DP. Binary attack-vs-benign detection
       mostly survives, so we report it alongside macro-F1.
     </Callout>
     <Callout kind="note" title="Honest declarations are assumed">
@@ -146,9 +146,9 @@ const toc = [
     <ul>
       <li><strong>58 numbered findings</strong>: bugs, decisions, measurements, results, in the order we found them. Superseded results stay in the log, struck through.</li>
       <li><strong>A parity check caught our biggest bug.</strong> Comparing our simulation engine with the Flower framework showed clients being trained one after another instead of averaged. After the fix the two agree to 1e-16.</li>
-      <li><strong>E0 caught a second one.</strong> The declared noise radius was 5–20% too small for small clients, because Opacus samples batches at rate 1/⌈n/B⌉, not B/n. It was fixed and regression-tested before any baseline ran.</li>
+      <li><strong>E0 caught a second one.</strong> The declared noise radius was 5 to 20% too small for small clients, because Opacus samples batches at rate 1/⌈n/B⌉, not B/n. It was fixed and regression-tested before any baseline ran.</li>
       <li><strong>Settings frozen on validation</strong> before any FedGuard test result was read.</li>
-      <li><strong>207 tracked runs</strong> in one results file, with seeds and configs, trained on our laptops and on Kaggle T4 GPUs. The same run on two T4s is bit-identical; a T4 against a laptop RTX 3050 differs by 0.0034 macro-F1, so we don't claim differences smaller than that.</li>
+      <li><strong>207 tracked runs</strong> in one results file, with seeds and configs, trained on our laptops and on Kaggle T4 GPUs. The same run on two T4s is bit-identical; a T4 against a laptop RTX 3050 differs by 0.0034 macro-F1, so we don’t claim differences smaller than that.</li>
     </ul>
   </section>
 
@@ -160,7 +160,7 @@ const toc = [
     </p>
     <p>
       Stack: PyTorch, Opacus for DP-SGD, Flower for the federated deployment and the parity check, a CNN-LSTM with
-      40,266 parameters (no BatchNorm, so it's DP-compatible), pytest.
+      40,266 parameters (no BatchNorm, so it’s DP-compatible), pytest.
     </p>
   </section>
 </CaseStudy>

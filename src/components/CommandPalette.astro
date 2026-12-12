@@ -170,24 +170,24 @@ const groups = [...new Set(items.map((i) => i.group))];
     margin: 12vh auto auto;
     padding: 0; border: 1px solid var(--line-2); border-radius: var(--radius-l);
     background: var(--surface); color: var(--text);
-    box-shadow: 0 40px 80px -20px rgba(0, 0, 0, 0.55);
+    box-shadow: var(--shadow-pop);
     overflow: hidden;
   }
-  .palette::backdrop { background: rgba(5, 6, 8, 0.55); backdrop-filter: blur(4px); }
+  .palette::backdrop { background: var(--scrim); }
   .palette[open] { animation: pop var(--dur) var(--ease-out); }
   @keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
   .palette__box { display: flex; flex-direction: column; max-height: inherit; }
   .palette__search { display: flex; align-items: center; gap: 0.7rem; padding: 0.95rem 1.1rem; border-bottom: 1px solid var(--line); color: var(--muted); }
   .palette__search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: var(--step-0); color: var(--text); }
   .palette__list { list-style: none; margin: 0; padding: 0.4rem; overflow-y: auto; }
-  .palette__group { padding: 0.75rem 0.7rem 0.35rem; font-family: var(--font-mono); font-size: var(--step--2); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .palette__group { padding: 0.75rem 0.7rem 0.35rem; font-size: var(--step--1); font-weight: 500; color: var(--muted); }
   .palette__item {
     display: flex; align-items: center; gap: 0.75rem;
     padding: 0.62rem 0.7rem; border-radius: 10px; cursor: pointer; color: var(--text-2);
   }
   .palette__item[aria-selected="true"] { background: var(--surface-2); color: var(--text); box-shadow: inset 2px 0 0 var(--accent); }
   .palette__label { font-size: var(--step--1); color: var(--text); }
-  .palette__hint { margin-left: auto; font-family: var(--font-mono); font-size: var(--step--2); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .palette__hint { margin-left: auto; font-size: var(--step--1); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .palette__item :global(.palette__ext) { margin-left: auto; color: var(--muted); }
   .palette__hint + :global(.palette__ext) { margin-left: 0.25rem; }
   .palette__empty { padding: 1.5rem 0.8rem; color: var(--muted); font-size: var(--step--1); }

@@ -16,7 +16,7 @@ const toc = [
   { id: "design", label: "What I built" },
   { id: "results", label: "Results" },
   { id: "security", label: "Security evaluation" },
-  { id: "limits", label: "What didn't work" },
+  { id: "limits", label: "What didn’t work" },
   { id: "v1", label: "From hackathon to v2" },
 ];
 ---
@@ -26,7 +26,7 @@ const toc = [
     <h2>The problem</h2>
     <p class="lead">
       In most Indian cities a green corridor still means traffic police switching every signal on the route by hand. It
-      needs advance notice and a lot of officers, so it happens for organ transport. It doesn't happen for the ordinary
+      needs advance notice and a lot of officers, so it happens for organ transport. It doesn’t happen for the ordinary
       108 ambulance waiting at a red light.
     </p>
     <p>Automating it raises two questions, and the systems that exist answer only one each:</p>
@@ -44,7 +44,7 @@ const toc = [
   <section id="design">
     <h2>What I built</h2>
     <p>
-      A signal switches when the ambulance's ETA falls below the time it needs to show green <em>and</em> clear the
+      A signal switches when the ambulance’s ETA falls below the time it needs to show green <em>and</em> clear the
       queue in front of it, plus a margin. Every request is signed and tied to a live 108 dispatch.
     </p>
     <Pipeline
@@ -98,10 +98,10 @@ const toc = [
     />
     <ul>
       <li><strong>−80% delay at signals</strong> in heavy traffic (62.5 → 12.6 s), and −93% at peak (42.0 → 3.1 s).</li>
-      <li><strong>6.5× less disruption than a 250 m geofence</strong> (+0.94 vs +6.11 vehicle-hours), while still getting the ambulance through faster. At peak GreenWave even <em>reduces</em> everyone else's delay (−0.38 veh·h), because GT Road traffic travelling with the ambulance gets the green too.</li>
-      <li>The police-run corridor is fastest, but costs about 14 vehicle-hours of other people's time per trip. GreenWave comes within ~11 s of it at 7% of that cost.</li>
+      <li><strong>6.5× less disruption than a 250 m geofence</strong> (+0.94 vs +6.11 vehicle-hours), while still getting the ambulance through faster. At peak GreenWave even <em>reduces</em> everyone else’s delay (−0.38 veh·h), because GT Road traffic travelling with the ambulance gets the green too.</li>
+      <li>The police-run corridor is fastest, but costs about 14 vehicle-hours of other people’s time per trip. GreenWave comes within ~11 s of it at 7% of that cost.</li>
     </ul>
-    <Shot src={timeDistance} alt="Time-distance diagram: today's run stalls at junctions J2 and J4, GreenWave's line stays almost straight" label="time–distance diagram" />
+    <Shot src={timeDistance} alt="Time-distance diagram: today’s run stalls at junctions J2 and J4, GreenWave’s line stays almost straight" label="time-distance diagram" />
   </section>
 
   <section id="security">
@@ -116,9 +116,9 @@ const toc = [
       <table class="data">
         <thead><tr><th>Attack</th><th class="num">Accepted</th><th>Rejected because</th></tr></thead>
         <tbody>
-          <tr><td>Forged signature (attacker's own key)</td><td class="num">0 / 600</td><td>bad signature</td></tr>
+          <tr><td>Forged signature (attacker’s own key)</td><td class="num">0 / 600</td><td>bad signature</td></tr>
           <tr><td>Unknown, home-made device</td><td class="num">0 / 600</td><td>unknown vehicle</td></tr>
-          <tr><td>Replay 1–2.5 s later</td><td class="num">0 / 600</td><td>replayed nonce</td></tr>
+          <tr><td>Replay 1 to 2.5 s later</td><td class="num">0 / 600</td><td>replayed nonce</td></tr>
           <tr><td>Replay 10 minutes later</td><td class="num">0 / 600</td><td>stale timestamp</td></tr>
           <tr><td>Captured request, junction changed</td><td class="num">0 / 600</td><td>bad signature</td></tr>
           <tr><td>Revoked (lost or stolen) unit</td><td class="num">0 / 600</td><td>revoked key</td></tr>
@@ -134,20 +134,20 @@ const toc = [
   </section>
 
   <section id="limits">
-    <h2>What didn't work</h2>
+    <h2>What didn’t work</h2>
     <Callout kind="limit" title="A big fixed radius does about as well">
-      In this model a 600–800 m geofence performs on par with GreenWave. The real finding is "trigger early enough to
+      In this model a 600 to 800 m geofence performs on par with GreenWave. The real finding is "trigger early enough to
       flush the queue", and the 250 m in use is too short. GreenWave gets there without tuning a radius per junction and
-      time of day, but I don't claim more than that.
+      time of day, but I don’t claim more than that.
     </Callout>
-    <Callout kind="limit" title="It's a model, not field data">
+    <Callout kind="limit" title="It’s a model, not field data">
       Demand levels, the 1,800 PCU/h/lane saturation flow and how far queued traffic makes way for an ambulance are
-      assumptions. Results hold in direction across the sensitivity runs (make-way fraction 0.2–0.8, queue-estimate
-      error 0–100%), and the extension window was tuned on separate seeds from the reported ones.
+      assumptions. Results hold in direction across the sensitivity runs (make-way fraction 0.2 to 0.8, queue-estimate
+      error 0 to 100%), and the extension window was tuned on separate seeds from the reported ones.
     </Callout>
     <Callout kind="limit" title="A clone right beside the ambulance is accepted">
-      A cloned on-board unit at the ambulance's own position passes every check (200/200). It's harmless in effect,
-      because the real ambulance is there, and it's listed as residual risk R1 with mitigations: a secure element and
+      A cloned on-board unit at the ambulance’s own position passes every check (200/200). It’s harmless in effect,
+      because the real ambulance is there, and it’s listed as residual risk R1 with mitigations: a secure element and
       per-shift key rotation.
     </Callout>
   </section>

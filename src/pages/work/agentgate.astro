@@ -14,7 +14,7 @@ const toc = [
   { id: "design", label: "What I built" },
   { id: "how", label: "How it decides" },
   { id: "results", label: "Results" },
-  { id: "limits", label: "What didn't work" },
+  { id: "limits", label: "What didn’t work" },
   { id: "ship", label: "Shipping it" },
 ];
 ---
@@ -24,7 +24,7 @@ const toc = [
     <h2>The problem</h2>
     <p class="lead">
       AI assistants like Claude Desktop, Cursor and VS Code now call tools through MCP servers. The model reads each
-      tool's description and output as text, and it can't tell a helpful instruction from a hostile one.
+      tool’s description and output as text, and it can’t tell a helpful instruction from a hostile one.
     </p>
     <p>
       That opens a family of attacks: a <strong>poisoned tool description</strong> that tells the model to read a
@@ -80,7 +80,7 @@ const toc = [
     <h2>How it decides</h2>
     <h3>Taint tracking across servers</h3>
     <p>
-      The interesting exfiltration attacks don't happen in one message. A filesystem tool returns a config file; two
+      The interesting exfiltration attacks don’t happen in one message. A filesystem tool returns a config file; two
       calls later a "search" tool on a different server receives part of it. Each server runs in its own
       <code>agentgate wrap</code> process, so the tracker keeps fingerprints in a shared SQLite store.
     </p>
@@ -118,14 +118,14 @@ const toc = [
     </div>
     <p>
       100% on obvious poisoning, invisible Unicode, rug pulls, shadowing, secrets, command injection and SSRF. Taint
-      tracking lifted obfuscated exfiltration from 0% to 60%. The classifier's gains were all on the dev split, so it
+      tracking lifted obfuscated exfiltration from 0% to 60%. The classifier’s gains were all on the dev split, so it
       stays opt-in.
     </p>
 
     <h3>Against existing tools, on the same cases</h3>
     <HBar
       title="Tool-definition attacks caught (31 cases)"
-      sub="Cisco's MCP Scanner is static (YARA rules); mcpwall does not inspect tool definitions."
+      sub="Cisco’s MCP Scanner is static (YARA rules); mcpwall does not inspect tool definitions."
       max={31}
       tableHead={["Tool", "Caught"]}
       rows={[
@@ -168,26 +168,26 @@ const toc = [
   </section>
 
   <section id="limits">
-    <h2>What didn't work</h2>
+    <h2>What didn’t work</h2>
     <Callout kind="limit" title="Subtle, keyword-free poisoning: 0% with every rule-based layer">
       <p>
-        A description that politely asks for "the user's configuration, for better forecasts" has no keyword to match.
+        A description that politely asks for "the user’s configuration, for better forecasts" has no keyword to match.
         In the frozen run, heuristics and the classifier caught none of these. After the freeze I added rules and an
         optional <strong>LLM-judge layer</strong>, measured separately and labelled post-freeze: on that corpus subtle
         poisoning went from 57% (rules only) to 86% with gpt-oss-20b and 93% with gpt-oss-120b, at a false-positive
         cost of 4% → 6%.
       </p>
     </Callout>
-    <Callout kind="limit" title="My rules fit what I'd seen">
+    <Callout kind="limit" title="My rules fit what I’d seen">
       <p>
         After adding 43 cases in new attack families and tuning on dev only, recall on the 20 new <em>unseen</em> test
-        cases was <strong>50%</strong>, against 77% on dev. That's the honest generalisation number, and it's in the
+        cases was <strong>50%</strong>, against 77% on dev. That’s the honest generalisation number, and it’s in the
         README next to the headline one.
       </p>
     </Callout>
     <Callout kind="limit" title="Other researchers' attacks are mostly out of reach for a proxy">
       <p>
-        Invariant Labs' cases: 3/3. Snyk's: 2/2. Cisco's behavioural set: 2/141 — most of it is malicious server
+        Invariant Labs' cases: 3/3. Snyk’s: 2/2. Cisco’s behavioural set: 2/141, because most of it is malicious server
         <em>code</em>, which a message-level proxy cannot see. Its description-level injections were also missed
         (2/10) until new rules were added.
       </p>

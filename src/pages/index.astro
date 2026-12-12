@@ -25,10 +25,10 @@ const projects = ordered();
   <section class="section" id="work" aria-labelledby="work-title">
     <div class="container">
       <SectionHead index="01" label="Selected work" id="work-title">
-        Four systems, each with <em>an attack suite attached.</em>
+        Four systems, each with an attack suite attached.
         <Fragment slot="intro">
           Every claim below links to a benchmark, a test or a results file you can rerun. Open a project for the full case
-          study: problem, design, results and what didn't work.
+          study: problem, design, results and what didn’t work.
         </Fragment>
       </SectionHead>
 
@@ -43,9 +43,9 @@ const projects = ordered();
                 p.slug === "agentgate"
                   ? "Real LLM, poisoned tool"
                   : p.slug === "greenwave"
-                    ? "Live dashboard · replaying a heavy-traffic trip"
+                    ? "Live dashboard replaying a heavy-traffic trip"
                     : p.slug === "ezbi"
-                      ? "Escape & abuse attempts blocked"
+                      ? "Escape and abuse attempts blocked"
                       : "Weight given to honest clients, by privacy level"
               }
             >
@@ -64,18 +64,18 @@ const projects = ordered();
                   max={100}
                   rows={[
                     { label: "v1 container flags", value: 25, display: "5 / 20" },
-                    { label: "v2 · runc, hardened", value: 95.7, display: "22 / 23", emphasis: true },
-                    { label: "v2 · gVisor (default)", value: 100, display: "23 / 23", emphasis: true },
+                    { label: "v2 on runc, hardened", value: 95.7, display: "22 / 23", emphasis: true },
+                    { label: "v2 on gVisor (default)", value: 100, display: "23 / 23", emphasis: true },
                   ]}
                 />
               )}
               {p.slug === "ezbi" && (
                 <div class="probes">
-                  <p class="probes__label mono">Some of the probes, run as the browser user</p>
+                  <p class="probes__label">Some of the probes, run as the browser user</p>
                   <ul role="list">
                     {[
                       "read cloud IAM credentials",
-                      "reach the host's Docker API",
+                      "reach the host’s Docker API",
                       "CAP_SYS_ADMIN as root",
                       "mount() in a user namespace",
                       "host /dev/shm",
@@ -104,7 +104,7 @@ const projects = ordered();
 <style>
   .work-list { display: grid; gap: var(--space-xl); }
   .probes { margin-top: var(--space-s); padding-top: var(--space-s); border-top: 1px solid var(--line); }
-  .probes__label { font-size: var(--step--2); color: var(--muted); margin-bottom: 0.6rem; }
+  .probes__label { font-size: var(--step--1); color: var(--muted); margin-bottom: var(--space-2xs); }
   .probes ul { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-  .probes .chip { font-size: 0.68rem; }
+  .probes .chip { font-size: 0.75rem; }
 </style>

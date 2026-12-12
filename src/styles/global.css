@@ -1,3 +1,20 @@
+/* Hallmark · checked: 2026-12-13 · genre: modern-minimal (inferred)
+ * floor: 2 FAIL held at the owner's word (19: the resume's date ranges stay verbatim; "robust aggregator" is FedGuard's technical term)
+ * fixed: 34, 38i, 38ii, 38iii, 47a, 48, 54, 63, 64, 67, 4, 3, 29, 11, 10a, 39b, 75, plus a stale nav mark · structural: printed (44, 58, 59)
+ * finish-review: in-thread (subagent hit a usage limit) · 3 findings · 1 resolved (nav mark above the hero) · 2 printed (card recipe, display pairing)
+ * nav: the project's own (wordmark, section links, resume, menu, theme) · footer: the project's own (name, four links, one meta row)
+ * built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · reworded "The privacy-noise formula was 5–20% off for small clients." to "The privacy-noise formula was 5 to 20% off for small clients." · 19 names the dash */
+/* Hallmark · reworded "Hiring for security, detection or backend? Let's talk." to "Hiring for security, detection or backend? / Let’s talk." · 38i named the italic, F1 the apostrophe */
+/* Hallmark · reworded "Our federated engine wasn't doing federated averaging." to "Our federated engine wasn’t doing federated averaging." · F1 names the straight apostrophe */
+/* Hallmark · dismissed 3 · the 6px border on .pipe__arrow::after draws the arrowhead of a pipeline diagram, not a stripe on a card */
+/* Hallmark · dismissed 54 · SectionHead renders a real h2 with the id the section is labelled by; nothing sits above it now */
+/* Hallmark · dismissed 28a · the GreenWave demo GIF sits in the second section of the case study, well below the first screen */
+/* Hallmark · answered F3 · the resume heads are single lines in a fixed A4 layout; every other head inherits text-wrap: balance from the base layer */
+/* Hallmark · answered F22 · the resume summary stays justified as the owner approved it; hyphenation would split words in the PDF text layer an ATS reads */
+/* Hallmark · answered F7 · every pill left is a control: nav links, the menu and theme buttons, the copy button and tags */
+/* Hallmark · answered F1 · apostrophes are typographic now; the straight double quotes left in case-study prose wrap quoted log strings and error messages */
+
 @layer reset, tokens, base, layout, utilities;
 
 /* ───────────────────────── reset ───────────────────────── */
@@ -67,7 +84,13 @@
     --chart-grid: #e8e6df;
     --chart-axis: #c9c6bb;
     --shadow: 0 1px 0 rgba(17, 18, 20, 0.04), 0 12px 32px -18px rgba(17, 18, 20, 0.25);
+    --shadow-pop: 0 24px 48px -20px rgba(17, 18, 20, 0.35);
+    --scrim: rgba(10, 11, 13, 0.6);
+    --ink-on-signal: #0a0b0d;    /* text on the lime fill, both themes */
     --glass: color-mix(in oklab, var(--bg) 78%, transparent);
+    /* the printable resume is always ink on paper, whatever the site theme */
+    --paper: #ffffff; --paper-ink: #111111; --paper-ink-2: #222222; --paper-ink-3: #333333;
+    --paper-link: #0b57d0; --paper-link-ink: #ffffff; --paper-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.45);
     --grain-opacity: 0.035;
     color-scheme: light;
   }
@@ -82,6 +105,7 @@
       --signal: #c6f36b; --critical: #ef6a61; --critical-wash: rgba(239, 106, 97, 0.12);
       --chart-accent: #66a020; --chart-neutral: #6b7080; --chart-grid: #1f2228; --chart-axis: #353a43;
       --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+      --shadow-pop: 0 30px 60px -24px rgba(0, 0, 0, 0.7);
       --glass: color-mix(in oklab, var(--bg) 72%, transparent);
       --grain-opacity: 0.05;
       color-scheme: dark;
@@ -95,6 +119,7 @@
     --signal: #c6f36b; --critical: #ef6a61; --critical-wash: rgba(239, 106, 97, 0.12);
     --chart-accent: #66a020; --chart-neutral: #6b7080; --chart-grid: #1f2228; --chart-axis: #353a43;
     --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 24px 48px -24px rgba(0, 0, 0, 0.6);
+    --shadow-pop: 0 30px 60px -24px rgba(0, 0, 0, 0.7);
     --glass: color-mix(in oklab, var(--bg) 72%, transparent);
     --grain-opacity: 0.05;
     color-scheme: dark;
@@ -117,7 +142,6 @@
     background: var(--bg);
     font-size: var(--step-0);
     font-feature-settings: "ss01", "cv11";
-    overflow-x: clip;
   }
   /* film grain: keeps large flat areas from looking digital-flat */
   body::before {
@@ -136,12 +160,12 @@
     letter-spacing: -0.015em;
     line-height: 0.98;
   }
-  .display em { font-style: italic; color: var(--text-2); }
 
   a { text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
   a:hover { text-decoration-color: var(--accent); }
 
-  ::selection { background: var(--signal); color: #0a0b0d; }
+  ::selection { background: var(--signal); color: var(--ink-on-signal); }
+  html { caret-color: var(--accent); scrollbar-color: var(--line-2) var(--bg); }
 
   :focus-visible {
     outline: 2px solid var(--accent);
@@ -190,11 +214,9 @@
   }
   .mono { font-family: var(--font-mono); }
   .eyebrow {
-    font-family: var(--font-mono);
-    font-size: var(--step--2);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--text-2);
   }
   .muted { color: var(--muted); }
   .text-2 { color: var(--text-2); }
@@ -205,18 +227,20 @@
   .btn {
     --btn-bg: var(--surface); --btn-fg: var(--text); --btn-line: var(--line-2);
     display: inline-flex; align-items: center; gap: 0.55em;
-    padding: 0.72em 1.1em;
+    min-height: 2.75rem;
+    padding: 0.6em 1.15em;
     border-radius: 999px;
     border: 1px solid var(--btn-line);
     background: var(--btn-bg); color: var(--btn-fg);
     font-size: var(--step--1); font-weight: 500; line-height: 1;
     text-decoration: none; white-space: nowrap;
-    transition: transform var(--dur-fast) var(--ease-out), background var(--dur-fast), border-color var(--dur-fast);
+    transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
   }
-  .btn:hover { border-color: var(--text-2); transform: translateY(-1px); }
-  .btn:active { transform: translateY(0); }
+  .btn:hover { border-color: var(--text-2); }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
   .btn--primary { --btn-bg: var(--text); --btn-fg: var(--bg); --btn-line: var(--text); }
-  .btn--primary:hover { --btn-bg: var(--signal); --btn-fg: #0a0b0d; --btn-line: var(--signal); }
+  .btn--primary:hover { --btn-bg: var(--signal); --btn-fg: var(--ink-on-signal); --btn-line: var(--signal); }
   .btn--ghost { --btn-bg: transparent; }
   .btn svg { width: 1em; height: 1em; flex: none; }
 
@@ -224,7 +248,7 @@
     display: inline-flex; align-items: center; gap: 0.4em;
     padding: 0.28em 0.65em;
     border: 1px solid var(--line-2); border-radius: 999px;
-    font-family: var(--font-mono); font-size: var(--step--2);
+    font-size: var(--step--2);
     color: var(--text-2); background: var(--surface-2);
     white-space: nowrap;
   }

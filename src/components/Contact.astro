@@ -6,9 +6,8 @@ import { url } from "../data/url";
 
 <section class="contact" id="contact" aria-labelledby="contact-title">
   <div class="container contact__inner">
-    <p class="eyebrow" data-reveal><span class="accent">05</span> · Contact</p>
     <h2 id="contact-title" class="display contact__title" data-reveal style="--reveal-i:1">
-      Hiring for security, detection or backend? <em>Let's talk.</em>
+      Hiring for security, detection or backend?<br />Let’s talk.
     </h2>
 
     <div class="contact__mail" data-reveal style="--reveal-i:2">
@@ -32,26 +31,22 @@ import { url } from "../data/url";
 
 <style>
   .contact { position: relative; padding-block: var(--space-3xl); border-top: 1px solid var(--line); overflow: hidden; }
-  .contact::before {
-    content: ""; position: absolute; inset: auto -10% -60% -10%; height: 120%; z-index: -1;
-    background: radial-gradient(closest-side, var(--accent-wash), transparent);
-    pointer-events: none;
-  }
   .contact__inner { display: grid; gap: var(--space-l); }
-  .contact__title { font-size: var(--step-5); max-width: 15ch; }
+  .contact__title { font-size: var(--step-5); max-width: 18ch; min-width: 0; }
   .contact__mail { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s); }
   .contact__addr {
-    font-size: clamp(1.4rem, 0.9rem + 2.6vw, 2.9rem); font-weight: 500; letter-spacing: -0.03em; text-decoration: none;
+    font-size: clamp(1rem, 0.4rem + 3vw, 2.9rem); font-weight: 500; letter-spacing: -0.03em; text-decoration: none; white-space: nowrap;
     background: linear-gradient(currentColor, currentColor) 0 100% / 0% 2px no-repeat;
     transition: background-size var(--dur) var(--ease-out);
-    overflow-wrap: anywhere;
   }
   .contact__addr:hover { background-size: 100% 2px; color: var(--text); }
   .contact__copy {
-    display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.55rem 0.9rem;
+    display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0 1rem;
     border: 1px solid var(--line-2); border-radius: 999px; background: var(--surface); font-size: var(--step--1);
+    transition: border-color var(--dur-fast);
   }
   .contact__copy:hover { border-color: var(--text-2); }
+  .contact__copy:active { transform: translateY(1px); }
   .contact__copy :global(.i-check) { display: none; color: var(--accent); }
   .contact__copy:global(.is-copied) :global(.i-copy) { display: none; }
   .contact__copy:global(.is-copied) :global(.i-check) { display: block; }

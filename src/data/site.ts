@@ -15,10 +15,10 @@ export const person = {
   education: {
     degree: "B.Tech, Computer Science",
     school: "Ajay Kumar Garg Engineering College (AKGEC), Ghaziabad",
-    when: "Final year · graduating 2027",
+    when: "Final year, graduating 2027",
   },
   intro:
-    "Final-year Computer Science student at AKGEC. I work where security meets software: AI-agent security, browser isolation, detection engineering and privacy-preserving machine learning. Every project ships with an attack suite and the numbers that didn't go my way.",
+    "Final-year Computer Science student at AKGEC. I work where security meets software: AI-agent security, browser isolation, detection engineering and privacy-preserving machine learning. Every project ships with an attack suite and the numbers that didn’t go my way.",
 };
 
 export const nav = [
@@ -40,25 +40,25 @@ export const principles: Principle[] = [
   {
     title: "Threat model before code",
     body: "Write down who attacks, what they want and what they can already do. Every control then has to point at a threat, and every threat at a test.",
-    proof: "EZBI's design doc maps each control to the escape-suite probe that checks it.",
+    proof: "EZBI’s design doc maps each control to the escape-suite probe that checks it.",
     proofHref: "work/ezbi/#threat-model",
   },
   {
     title: "Freeze, then measure",
     body: "Tune on one split, freeze the rules in a commit, and only then read the test split. Otherwise the benchmark measures how well I fit my own examples.",
-    proof: "AgentGate's rules were frozen at commit ba3c71f before the test cases were read.",
+    proof: "AgentGate’s rules were frozen at commit ba3c71f before the test cases were read.",
     proofHref: "work/agentgate/#results",
   },
   {
     title: "Publish the numbers that hurt",
     body: "Recruiters and reviewers can smell a cherry-picked demo. The honest limitation is usually the most interesting part of the work.",
-    proof: "AgentGate catches 0% of subtle, keyword-free tool poisoning without its LLM judge. It's in the README.",
+    proof: "AgentGate catches 0% of subtle, keyword-free tool poisoning without its LLM judge. It’s in the README.",
     proofHref: "work/agentgate/#limits",
   },
   {
     title: "Ship it like a product",
     body: "A project is done when a stranger can install it, run it and check my claims: packaging, CI, docs, one-command setup.",
-    proof: "AgentGate is on PyPI; EZBI's CI rebuilds everything and re-runs 30 attacks on every push.",
+    proof: "AgentGate is on PyPI; EZBI’s CI rebuilds everything and re-runs 30 attacks on every push.",
     proofHref: "work/ezbi/#ci",
   },
 ];
@@ -76,14 +76,14 @@ export const log: LogEntry[] = [
   {
     project: "FedGuard",
     slug: "fedguard",
-    title: "Our federated engine wasn't doing federated averaging.",
+    title: "Our federated engine wasn’t doing federated averaging.",
     caught: "A parity check against the Flower framework disagreed: clients were being trained one after another, not averaged.",
     fix: "Rewrote the round loop. Our engine and Flower now agree to 1e-16 over five rounds.",
   },
   {
     project: "FedGuard",
     slug: "fedguard",
-    title: "The privacy-noise formula was 5–20% off for small clients.",
+    title: "The privacy-noise formula was 5 to 20% off for small clients.",
     caught: "Experiment E0 trained each client twice, with and without noise, and measured the difference against the prediction.",
     fix: "Opacus samples batches at rate 1/⌈n/B⌉, not B/n. Fixed and regression-tested before any baseline ran.",
   },
@@ -98,7 +98,7 @@ export const log: LogEntry[] = [
     project: "AgentGate",
     slug: "agentgate",
     title: "My detection rules fit the attacks I had already seen.",
-    caught: "After a second freeze, recall on 20 unseen attack families was 50%, against 77% on the families I'd tuned on.",
+    caught: "After a second freeze, recall on 20 unseen attack families was 50%, against 77% on the families I’d tuned on.",
     fix: "Reported it as the headline caveat, added a held-out red-team kit and an LLM-judge layer (subtle poisoning 57% → 93%).",
   },
   {
@@ -127,9 +127,9 @@ export interface TimelineItem {
 
 export const timeline: TimelineItem[] = [
   {
-    when: "2026 – 27",
+    when: "2026 to 2027",
     title: "Final-year project: FedGuard",
-    org: "AKGEC · team of five",
+    org: "AKGEC, team of five",
     body: "Privacy-preserving, attack-resistant federated intrusion detection. 207 tracked runs, 58 documented findings.",
     kind: "project",
   },
@@ -141,14 +141,14 @@ export const timeline: TimelineItem[] = [
     kind: "work",
   },
   {
-    when: "Dec 2024 – now",
+    when: "Dec 2024 to now",
     title: "Youth Officer",
     org: "Pawzz Foundation",
-    body: "Help run fundraising, conducted 2 workshops, and handle the team's tech: forms, tools and troubleshooting.",
+    body: "Help run fundraising, conducted 2 workshops, and handle the team’s tech: forms, tools and troubleshooting.",
     kind: "volunteer",
   },
   {
-    when: "Aug 2023 – May 2027",
+    when: "Aug 2023 to May 2027",
     title: "B.Tech, Computer Science",
     org: "Ajay Kumar Garg Engineering College (AKGEC), Ghaziabad",
     body: "CGPA 7.8 / 10",

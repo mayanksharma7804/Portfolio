@@ -1,3 +1,5 @@
+/* Hallmark · checked: 2026-12-13 · genre: modern-minimal (inferred) · chart styles; the full stamp is in src/styles/global.css
+ * built: the project · redesign: polish · v2.0.0 */
 /* Shared chart chrome. Colours: --chart-accent / --chart-neutral are validated with the
    dataviz palette validator against the light (#ffffff) and dark (#121418) chart surfaces. */
 .viz { margin: 0; }
@@ -10,7 +12,7 @@
 .viz__swatch--line { height: 2px; border-radius: 0; vertical-align: 0.25em; background: var(--text-2); }
 
 .viz__table { margin-top: 0.8rem; font-size: var(--step--2); }
-.viz__table summary { cursor: pointer; color: var(--muted); font-family: var(--font-mono); width: fit-content; }
+.viz__table summary { cursor: pointer; color: var(--muted); width: fit-content; }
 .viz__table summary:hover { color: var(--text); }
 .viz__table table { margin-top: 0.6rem; border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
 .viz__table th, .viz__table td { text-align: left; padding: 0.35rem 0.6rem 0.35rem 0; border-bottom: 1px solid var(--line); }
@@ -23,7 +25,7 @@
   padding: 0.5rem 0.7rem; border-radius: 8px;
   background: var(--text); color: var(--bg);
   font-size: var(--step--2); line-height: 1.35;
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-pop);
 }
 .viz-tip strong { font-size: var(--step--1); font-weight: 600; }
 .viz-tip span { opacity: 0.75; }

@@ -4,20 +4,20 @@ interface Props {
   title: string;
 }
 const { kind = "note", title } = Astro.props;
-const label = { limit: "What didn't work", note: "Note", win: "Result" }[kind];
+const label = { limit: "What didn’t work", note: "Note", win: "Result" }[kind];
 ---
 
 <aside class:list={["callout", `callout--${kind}`]}>
-  <p class="callout__label mono">{label}</p>
+  <p class="callout__label">{label}</p>
   <p class="callout__title">{title}</p>
   <div class="callout__body"><slot /></div>
 </aside>
 
 <style>
-  .callout { margin-block: var(--space-l); padding: var(--space-m); border-radius: var(--radius-m); border: 1px solid var(--line); background: var(--surface); box-shadow: inset 3px 0 0 var(--line-2); }
-  .callout--limit { box-shadow: inset 3px 0 0 var(--critical); }
-  .callout--win { box-shadow: inset 3px 0 0 var(--accent); }
-  .callout__label { font-size: var(--step--2); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .callout { margin-block: var(--space-l); padding: var(--space-m); border-radius: var(--radius-m); border: 1px solid var(--line); background: var(--surface); }
+  .callout--limit { border-color: color-mix(in oklab, var(--critical) 45%, var(--line)); }
+  .callout--win { border-color: color-mix(in oklab, var(--accent) 45%, var(--line)); }
+  .callout__label { font-size: var(--step--1); font-weight: 600; color: var(--muted); }
   .callout--limit .callout__label { color: var(--critical); }
   .callout--win .callout__label { color: var(--accent); }
   .callout__title { margin-top: 0.3rem; color: var(--text); font-weight: 600; font-size: var(--step-0); }

@@ -1,5 +1,4 @@
 ---
-import Icon from "./Icon.astro";
 import { ordered } from "../data/projects";
 import { url } from "../data/url";
 const items = ordered();
@@ -15,9 +14,7 @@ const items = ordered();
             <a class="proof__item" href={url(`work/${p.slug}/`)}>
               <span class="proof__value">{p.proof.value}</span>
               <span class="proof__text">{p.proof.label}</span>
-              <span class="proof__src mono">
-                {p.title} <Icon name="arrow" size={14} />
-              </span>
+              <span class="proof__src">{p.title}</span>
             </a>
           </li>
         ))
@@ -41,9 +38,10 @@ const items = ordered();
     transition: color var(--dur-fast);
   }
   .proof__text { color: var(--text-2); font-size: var(--step--1); line-height: 1.5; flex: 1; }
-  .proof__src { display: inline-flex; align-items: center; gap: 0.35rem; font-size: var(--step--2); color: var(--muted); transition: color var(--dur-fast), gap var(--dur-fast); }
+  .proof__value { font-variant-numeric: tabular-nums; }
+  .proof__src { font-size: var(--step--1); color: var(--muted); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.3em; transition: color var(--dur-fast), text-decoration-color var(--dur-fast); }
   .proof__item:hover .proof__value { color: var(--accent); }
-  .proof__item:hover .proof__src { color: var(--text); gap: 0.6rem; }
+  .proof__item:hover .proof__src { color: var(--text); text-decoration-color: currentColor; }
   @media (max-width: 960px) {
     .proof__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .proof__grid li:nth-child(3) { border-left: 0; }

@@ -37,7 +37,7 @@ export const projects: Project[] = [
     slug: "agentgate",
     order: 1,
     title: "AgentGate",
-    kicker: "AI-agent security · runtime gateway",
+    kicker: "AI-agent security, runtime gateway",
     tagline:
       "A runtime security gateway that sits between an AI agent and its MCP tool servers and inspects every message.",
     problem:
@@ -56,19 +56,19 @@ export const projects: Project[] = [
       { label: "Added latency, p95", value: "0.26 ms" },
       { label: "Real MCP servers benchmarked", value: "42" },
     ],
-    proof: { value: "23 vs 6", label: "tool-poisoning attacks caught by AgentGate vs Cisco's MCP Scanner, on the same 31 cases" },
-    badges: ["PyPI", "CI · Linux + Windows", "OWASP MCP Top 10"],
+    proof: { value: "23 vs 6", label: "tool-poisoning attacks caught by AgentGate vs Cisco’s MCP Scanner, on the same 31 cases" },
+    badges: ["PyPI", "CI on Linux and Windows", "OWASP MCP Top 10"],
   },
   {
     slug: "greenwave",
     order: 2,
     title: "GreenWave",
-    kicker: "Public safety · traffic systems",
+    kicker: "Public safety, traffic systems",
     tagline:
       "Secure, queue-aware green corridors for ambulances, simulated on a real 4.2 km corridor in Ghaziabad.",
     problem:
       "Automated green corridors switch at a fixed 250 m, too late to clear a queue, and pre-emption emitters have been spoofed with cheap hardware.",
-    year: "2025 – 26",
+    year: "2025 to 2026",
     team: "Hackathon prototype (4) → v2 rebuild",
     status: "Live dashboard",
     stack: ["Python", "Ed25519", "Queue simulation", "OpenStreetMap", "OSRM", "Leaflet", "Chart.js", "GitHub Pages"],
@@ -89,14 +89,14 @@ export const projects: Project[] = [
     slug: "ezbi",
     order: 3,
     title: "EZBI",
-    kicker: "Browser isolation · container security",
+    kicker: "Browser isolation, container security",
     tagline:
       "Open an untrusted link in a throwaway, hardened Chromium and see only its pixels. Close the tab and everything it did is destroyed.",
     problem:
-      "The usual 'Chrome in Docker' recipe — --no-sandbox, CAP_SYS_ADMIN, seccomp off — gives an attacker more to work with, not less.",
+      "The usual ‘Chrome in Docker’ recipe (--no-sandbox, CAP_SYS_ADMIN, seccomp off) gives an attacker more to work with, not less.",
     year: "2026",
     team: "Solo",
-    status: "v2 · CI security gate",
+    status: "v2 with a CI security gate",
     stack: ["Python", "FastAPI", "Docker", "gVisor", "seccomp", "AppArmor", "TigerVNC", "Chrome MV3", "Playwright"],
     links: [{ label: "Source", href: "https://github.com/mayanksharma7804/EZBI", kind: "github" }],
     facts: [
@@ -112,13 +112,13 @@ export const projects: Project[] = [
     slug: "fedguard",
     order: 4,
     title: "FedGuard",
-    kicker: "Privacy-preserving ML · federated IDS",
+    kicker: "Privacy-preserving ML, federated IDS",
     tagline:
       "An aggregation rule for federated intrusion detection that can tell differential-privacy noise apart from an attack.",
     problem:
       "Robust aggregators treat privacy noise as suspicious, so the organisations that protect their data most get silenced.",
     year: "2026",
-    team: "Final-year project · team of five",
+    team: "Final-year project, team of five",
     status: "144 / 144 experiments complete",
     stack: ["PyTorch", "Opacus (DP-SGD)", "Flower", "NF-UNSW-NB15-v2", "Kaggle T4", "pytest"],
     links: [{ label: "Source", href: "https://github.com/mayanksharma7804/FedGuard01", kind: "github" }],
