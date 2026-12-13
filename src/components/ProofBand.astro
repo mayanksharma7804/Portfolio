@@ -1,7 +1,7 @@
 ---
 import { ordered } from "../data/projects";
 import { url } from "../data/url";
-const items = ordered();
+const items = ordered().filter((p) => p.proof);
 ---
 
 <section class="proof" aria-label="Results in numbers">
@@ -12,8 +12,8 @@ const items = ordered();
         items.map((p, i) => (
           <li data-reveal style={`--reveal-i:${i}`}>
             <a class="proof__item" href={url(`work/${p.slug}/`)}>
-              <span class="proof__value">{p.proof.value}</span>
-              <span class="proof__text">{p.proof.label}</span>
+              <span class="proof__value">{p.proof!.value}</span>
+              <span class="proof__text">{p.proof!.label}</span>
               <span class="proof__src">{p.title}</span>
             </a>
           </li>

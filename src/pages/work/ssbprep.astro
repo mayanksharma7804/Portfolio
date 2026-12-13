@@ -1,0 +1,127 @@
+---
+import CaseStudy from "../../layouts/CaseStudy.astro";
+import Pipeline from "../../components/case/Pipeline.astro";
+import Callout from "../../components/case/Callout.astro";
+import Phones from "../../components/Phones.astro";
+import { bySlug } from "../../data/projects";
+import practice from "../../assets/work/ssbprep-practice.png";
+import responses from "../../assets/work/ssbprep-your-responses.png";
+import interview from "../../assets/work/ssbprep-mock-interview.png";
+
+const project = bySlug("ssbprep")!;
+const toc = [
+  { id: "problem", label: "The problem" },
+  { id: "product", label: "What it does" },
+  { id: "trust", label: "Who decides what’s paid" },
+  { id: "rules", label: "Rules tested like an attacker" },
+  { id: "payments", label: "Payment edge cases" },
+  { id: "limits", label: "What’s left" },
+];
+---
+
+<CaseStudy project={project} toc={toc}>
+  <section id="problem">
+    <h2>The problem</h2>
+    <p class="lead">
+      Day 2 of the SSB is the psychology tests: TAT, WAT, SRT and SDT, back to back, on a clock that doesn’t wait.
+      Candidates practise on paper with a phone timer, and the help that matters most, an interview with someone who has
+      been recommended, is hard to find.
+    </p>
+    <p>
+      I’ve been recommended by the SSB twice, so I built the practice I wanted: real timings, a full-dossier run, and
+      paid 1-on-1 sessions with recommended candidates. Money changes the engineering. In a paid app, anything the phone
+      decides, an attacker with a patched APK decides too.
+    </p>
+  </section>
+
+  <section id="product">
+    <h2>What it does</h2>
+    <ul>
+      <li><strong>TAT, WAT, SRT and SDT at real SSB timing:</strong> 30 s per TAT picture and 4 min to write, 15 s per word, 30 min for 60 situations. Timed and self-paced modes.</li>
+      <li><strong>A full dossier simulation</strong>, TAT to SDT with briefings, 1 h 54 min like the real Day 2. Typed answers autosave, and every attempt can be downloaded as PDF or text.</li>
+      <li><strong>34 offline topics</strong> on the 5-day procedure, screening, GTO tasks, the interview and the 15 OLQs, with search and an OLQ self-assessment.</li>
+      <li><strong>Paid content and services:</strong> sets 3 to 6 at ₹50 each, a ₹599 mock interview with a slot picker, and a ₹199 dossier analysis. Assessors get their own panel for bookings.</li>
+      <li>A home-screen countdown widget, light and dark themes, Google or email sign-in.</li>
+    </ul>
+    <Phones
+      shots={[
+        { src: practice, alt: "Practice screen: the full dossier simulation, then TAT, WAT and SRT with free sets 1 and 2 and locked sets 3 to 6", label: "Practice" },
+        { src: responses, alt: "Your responses screen listing past attempts with downloads as PDF or text", label: "Your responses" },
+        { src: interview, alt: "Mock interview booking: pick a date and one of two evening slots, then pay", label: "Mock interview" },
+      ]}
+    />
+  </section>
+
+  <section id="trust">
+    <h2>Who decides what’s paid</h2>
+    <p>
+      One rule shaped the whole backend: <strong>the app never decides that something is paid.</strong> It can ask to
+      buy, but only a server that has checked the payment provider’s answer may write an unlock, a booking or a
+      revealed contact.
+    </p>
+    <Pipeline
+      steps={[
+        { title: "Android app", kind: "actor", items: ["asks to buy", "sends Firebase ID + App Check tokens", "never writes paid state"] },
+        { title: "Razorpay or Google Play", kind: "external", items: ["takes the payment", "signs the result"] },
+        { title: "Cloudflare Worker", kind: "guard", items: ["verifies tokens and signature", "server-side prices", "checks amount and owner"] },
+        { title: "Firestore", kind: "sink", items: ["unlocks, bookings, contacts", "written only by the Worker"] },
+      ]}
+      edges={["pays", "signed result", "writes"]}
+      caption="Payment flow. Practice sets bought in a Play install go through Play Billing; services, and sets in other installs, through Razorpay."
+    />
+    <p>
+      Prices live on the server, so a modified client can’t send ₹1. The assessor’s Telegram handle sits in a
+      collection no client can read and is revealed only after a verified payment. Practice answers never leave the
+      phone. The Worker and Firebase both run on free plans.
+    </p>
+  </section>
+
+  <section id="rules">
+    <h2>Rules tested like an attacker</h2>
+    <p>
+      The Firestore security rules are the last line if the app is tampered with, so most of their 23 emulator tests
+      are attempts that must fail:
+    </p>
+    <ul>
+      <li>a user grants themselves payment flags on their own profile;</li>
+      <li>a user creates a booking, or changes its status to paid;</li>
+      <li>a user reads someone else’s profile, entitlements or booking;</li>
+      <li>a different assessor reads a booking, or an assessor touches an unpaid request;</li>
+      <li>anyone reads an assessor’s contact details, a payment record or a device token;</li>
+      <li>anyone writes a paid practice set, or reads one before it’s unlocked;</li>
+      <li>anything outside the known paths is closed.</li>
+    </ul>
+  </section>
+
+  <section id="payments">
+    <h2>Payment edge cases</h2>
+    <p>
+      Payments fail in boring, expensive ways: a webhook and the app confirm the same payment, two people pick the same
+      slot, a refund arrives a week later. The Worker’s 39 tests cover these:
+    </p>
+    <ul>
+      <li><strong>Forgery:</strong> forged Razorpay signatures, another user’s order and a JWT with the wrong project, issuer or audience are rejected.</li>
+      <li><strong>Amounts:</strong> a paid amount that doesn’t match the server’s price never unlocks or books anything.</li>
+      <li><strong>Races:</strong> a slot held by someone else is refused before a Razorpay order exists; losing a race between read and commit fails cleanly; a concurrent write mid-commit is retried.</li>
+      <li><strong>Idempotency:</strong> the app’s confirmation and the webhook can both arrive and the booking is made once.</li>
+      <li><strong>Time:</strong> a scheduled job releases unpaid holds; a late payment on an expired hold is accepted and flagged if the slot was re-sold; refunded Play purchases are revoked.</li>
+    </ul>
+  </section>
+
+  <section id="limits">
+    <h2>What’s left</h2>
+    <Callout kind="note" title="Not on Google Play yet">
+      Testers get a release-like APK that talks to a test Worker in Razorpay test mode, and a test payment has been
+      verified end to end. The Play Billing path is covered by the Worker’s tests but hasn’t taken a real purchase
+      until the store listing is live.
+    </Callout>
+    <Callout kind="limit" title="Screenshot blocking stops the screen, not a camera">
+      Paid test content can’t be screenshotted on the device. Someone with a second phone can still photograph it,
+      which is a business risk rather than a security bug.
+    </Callout>
+    <Callout kind="note" title="Answers stay on the phone">
+      That’s a privacy choice: practice answers are never uploaded. The cost is that uninstalling loses history unless
+      it was exported as PDF or text first.
+    </Callout>
+  </section>
+</CaseStudy>

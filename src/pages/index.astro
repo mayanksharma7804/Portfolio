@@ -13,7 +13,11 @@ import BugLog from "../components/BugLog.astro";
 import About from "../components/About.astro";
 import Contact from "../components/Contact.astro";
 import { ordered } from "../data/projects";
+import Phones from "../components/Phones.astro";
 import greenwaveHero from "../assets/work/greenwave-hero.png";
+import ssbHome from "../assets/work/ssbprep-home.png";
+import ssbPractice from "../assets/work/ssbprep-practice.png";
+import ssbUnlock from "../assets/work/ssbprep-unlock-set.png";
 
 const projects = ordered();
 ---
@@ -25,7 +29,7 @@ const projects = ordered();
   <section class="section" id="work" aria-labelledby="work-title">
     <div class="container">
       <SectionHead index="01" label="Selected work" id="work-title">
-        Four systems, each with an attack suite attached.
+        Five systems, each with an attack suite attached.
         <Fragment slot="intro">
           Every claim below links to a benchmark, a test or a results file you can rerun. Open a project for the full case
           study: problem, design, results and what didn’t work.
@@ -46,7 +50,9 @@ const projects = ordered();
                     ? "Live dashboard replaying a heavy-traffic trip"
                     : p.slug === "ezbi"
                       ? "Escape and abuse attempts blocked"
-                      : "Weight given to honest clients, by privacy level"
+                      : p.slug === "ssbprep"
+                        ? "The app on a phone: home, practice and a ₹50 set unlock"
+                        : "Weight given to honest clients, by privacy level"
               }
             >
               {p.slug === "agentgate" && <Transcript compact />}
@@ -88,6 +94,15 @@ const projects = ordered();
                 </div>
               )}
               {p.slug === "fedguard" && <Weights compact />}
+              {p.slug === "ssbprep" && (
+                <Phones
+                  shots={[
+                    { src: ssbHome, alt: "SSB Prep home screen in dark theme: a countdown to the SSB date, streak, tests done and the next test to start" },
+                    { src: ssbPractice, alt: "Practice screen: the full dossier simulation, then TAT, WAT and SRT with free sets 1 and 2 and locked sets 3 to 6" },
+                    { src: ssbUnlock, alt: "Unlock Set 3 screen: one ₹50 purchase unlocks the TAT, WAT and SRT of that set" },
+                  ]}
+                />
+              )}
             </WorkCard>
           ))
         }

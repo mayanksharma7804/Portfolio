@@ -2,7 +2,7 @@
 // Every number here comes from the project's own README / results files on GitHub.
 // To add a project: add an entry here and a matching component in src/case-studies/.
 
-export type Slug = "agentgate" | "greenwave" | "ezbi" | "fedguard";
+export type Slug = "agentgate" | "greenwave" | "ezbi" | "fedguard" | "ssbprep";
 
 export interface ProjectLink {
   label: string;
@@ -28,7 +28,7 @@ export interface Project {
   stack: string[];
   links: ProjectLink[];
   facts: Fact[]; // shown in the case-study header
-  proof: { value: string; label: string }; // the single number for the proof band
+  proof?: { value: string; label: string }; // the single number for the proof band (security projects only)
   badges: string[];
 }
 
@@ -130,6 +130,28 @@ export const projects: Project[] = [
     ],
     proof: { value: "40% → 0.4%", label: "honest, most-private clients sidelined: AutoGM vs FedGuard, at the same accuracy" },
     badges: ["Research", "Team of 5", "58 documented findings"],
+  },
+  {
+    slug: "ssbprep",
+    order: 5,
+    title: "SSB Prep",
+    kicker: "Android app, server-verified payments",
+    tagline:
+      "An Android app for Services Selection Board candidates: psychology tests at real SSB timing, a 34-topic guide and paid 1-on-1 mock interviews.",
+    problem:
+      "In a paid app, anything the phone is allowed to decide, an attacker can decide too: a patched APK could mark a set as bought or read an assessor’s private contact.",
+    year: "2026",
+    team: "Solo",
+    status: "Tester builds, coming soon on Google Play",
+    stack: ["Kotlin", "Jetpack Compose", "Hilt", "Room", "Firebase Auth", "Firestore rules", "App Check", "Cloudflare Workers", "TypeScript", "Razorpay", "Play Billing"],
+    links: [{ label: "Source", href: "https://github.com/mayanksharma7804/SSB-Prep-App", kind: "github" }],
+    facts: [
+      { label: "Payment and booking tests (Worker)", value: "39" },
+      { label: "Firestore rules tests, mostly abuse cases", value: "23" },
+      { label: "Learning topics, offline", value: "34" },
+      { label: "Full dossier simulation", value: "1 h 54 min" },
+    ],
+    badges: ["Kotlin + Compose", "Server-verified payments", "Firestore rules tests"],
   },
 ];
 

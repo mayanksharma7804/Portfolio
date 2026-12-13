@@ -65,9 +65,10 @@ const site = new URL(url(""), Astro.site).toString().replace(/\/$/, "");
       </ul>
     </div>
     <div class="cv__item">
-      <div class="cv__row"><span><b>SSB Prep</b> – Android App for Defence Aspirants (in development) | <i>Kotlin, Jetpack Compose, Firebase</i></span><span>2026</span></div>
+      <div class="cv__row"><span><b>SSB Prep</b> – Android App for SSB Candidates | <i>Kotlin, Jetpack Compose, Firebase, Cloudflare Workers</i> <a class="lnk" href="https://github.com/mayanksharma7804/SSB-Prep-App"><Icon name="github" size={11} />GitHub</a></span><span>2026</span></div>
       <ul>
-        <li>Building an MVVM app with timed TAT, WAT, SRT and SDT practice, a full-dossier mode, 34 offline study topics and Google Play Billing; backend secured by Firestore/Storage rules with 21 emulator tests.</li>
+        <li>Built an Android app for SSB candidates with timed TAT, WAT, SRT and SDT practice, a full 1 h 54 min dossier simulation, 34 offline study topics and paid mock interviews; coming soon on Google Play.</li>
+        <li>Kept every payment decision off the phone: a Cloudflare Worker verifies Razorpay and Google Play Billing payments, sets prices and writes unlocks; 39 Worker tests and 23 Firestore rules tests, mostly abuse cases.</li>
       </ul>
     </div>
 
